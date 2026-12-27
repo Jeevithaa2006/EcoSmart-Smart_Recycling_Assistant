@@ -1,4 +1,4 @@
-import { fileURLToPath } from "node:url";
+
 import "dotenv/config";
 import express from "express";
 
@@ -127,26 +127,42 @@ function fix(j) {
   }
 }
 
-// Email is sent only when MAIL_USER and MAIL_PASS are set in .env.
-const mailer = process.env.MAIL_USER && process.env.MAIL_PASS
-  ? nodemailer.createTransport({
-      ...(process.env.MAIL_HOST ? { host: process.env.MAIL_HOST, port: Number(process.env.MAIL_PORT) || 587 } : { service: "gmail" }),
-      auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
-      connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 8000,
-    })
-  : null;
+// Email setup using Resend API
+const mailer = Boolean(process.env.RESEND_API_KEY);
+
 async function mailCollected(user, items) {
   if (!mailer) return false;
-  const now = new Date(), tz = { timeZone: "Asia/Kolkata" };
-  const day = now.toLocaleDateString("en-IN", { ...tz, weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const time = now.toLocaleTimeString("en-IN", { ...tz, hour: "numeric", minute: "2-digit" });
+
+  const now = new Date();
+  const tz = { timeZone: "Asia/Kolkata" };
+
+  const day = now.toLocaleDateString("en-IN", {
+    ...tz,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+
+  const time = now.toLocaleTimeString("en-IN", {
+    ...tz,
+    hour: "numeric",
+    minute: "2-digit"
+  });
+
   try {
     await sendBranded({
-      from: { name: "EcoSmart", address: process.env.MAIL_USER },
       to: user.email,
       subject: "Your waste has been collected",
-      text: `Hello ${user.name},\n\nYour waste item ${items.join(", ")} was collected from ${user.address || user.town} by ${user.driver || "our driver"} on ${day} at ${time}.\n\nThank you for helping keep ${user.town} clean.\n\nEcoSmart`,
+      text: `Hello ${user.name},
+
+Your waste item ${items.join(", ")} was collected from ${user.address || user.town} by ${user.driver || "our driver"} on ${day} at ${time}.
+
+Thank you for helping keep ${user.town} clean.
+
+EcoSmart`
     });
+
     return true;
   } catch (e) {
     console.error("Email failed:", e.message);
@@ -183,13 +199,45 @@ db.prepare("DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE ro
 const officer = (req, res, next) => (req.user.role === "m" ? next() : res.status(403).json({ error: "Municipality accounts only." }));
 const citizen = (req, res, next) => (req.user.role === "c" ? next() : res.status(403).json({ error: "Citizen accounts only." }));
 // Every email carries the EcoSmart logo beside the name, followed by the message.
-function sendBranded(mail) {
-  const safe = mail.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
-  return mailer.sendMail({
-    ...mail,
-    html: `<p><img src="cid:logo" width="48" height="48" alt="" style="vertical-align:middle;border-radius:10px"> <b style="font-size:20px;color:#245b57">EcoSmart</b></p><p>${safe}</p>`,
-    attachments: [{ filename: "logo.png", path: fileURLToPath(new URL("./public/logo.png", import.meta.url)), cid: "logo" }],
+async function sendBranded(mail) {
+  if (!process.env.RESEND_API_KEY) {
+    throw new Error("RESEND_API_KEY is not configured");
+  }
+
+  const safe = String(mail.text || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\n/g, "<br>");
+
+  const from =
+    process.env.RESEND_FROM_EMAIL ||
+    "EcoSmart <onboarding@resend.dev>";
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from,
+      to: Array.isArray(mail.to) ? mail.to : [mail.to],
+      subject: mail.subject,
+      text: mail.text,
+      html: `<p><b style="font-size:20px;color:#245b57">EcoSmart</b></p><p>${safe}</p>`
+    })
   });
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      result.message || result.name || `Resend error ${response.status}`
+    );
+  }
+
+  return result;
 }
 
 app.get("/api/config", (req, res) => res.json({ towns: TOWNS }));
@@ -201,7 +249,7 @@ let codeTimes = [];
 app.post("/api/officer-code", rateLimit({ max: 5 }), async (req, res) => {
   const e = String(req.body?.email || "").trim().toLowerCase(), name = String(req.body?.name || "").trim().slice(0, 100), town = req.body?.town;
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || !TOWNS.includes(town)) return res.status(400).json({ error: "Enter your name, email and town first." });
-  if (!mailer) return res.status(500).json({ error: "Email is not set up. Add MAIL_USER and MAIL_PASS to .env." });
+  if (!mailer) return res.status(500).json({ error: "Email is not configured. Please try again later." });
   const allowed = String(process.env.OFFICER_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
   if (allowed.length && !allowed.includes(e)) return res.status(403).json({ error: "This email is not approved for a municipality account." });
   if (db.prepare("SELECT 1 FROM users WHERE email=?").get(e)) return res.status(409).json({ error: "An account with this email already exists." });
@@ -252,7 +300,7 @@ const resetCodes = new Map();
 app.post("/api/forgot", rateLimit({ max: 4 }), async (req, res) => {
   const e = String(req.body?.email || "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return res.status(400).json({ error: "Enter your email." });
-  if (!mailer) return res.status(500).json({ error: "Email is not set up. Add MAIL_USER and MAIL_PASS to .env." });
+  if (!mailer) return res.status(500).json({ error: "Email is not configured. Please try again later." });
   if (Date.now() - (resetCodes.get(e)?.sent || 0) < 60000) return res.status(429).json({ error: "Please wait a minute before asking for another code." });
   const user = db.prepare("SELECT id,name FROM users WHERE email=?").get(e);
   const code = String(crypto.randomInt(100000, 1000000));
