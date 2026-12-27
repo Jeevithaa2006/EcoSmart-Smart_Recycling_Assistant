@@ -1,0 +1,5255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EcoSmart</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <style>
+    :root {
+      /* Main theme colours */
+      --primary: #245C45;
+      --secondary: #8FAF91;
+      --background: #F7F9F5;
+      --accent: #B7D96C;
+      --text: #26332C;
+
+      /* Existing application variables */
+      --bg: #F7F9F5;
+      --card: #FFFFFF;
+      --line: #DCE5DC;
+      --tx: #26332C;
+      --mu: #718078;
+      --cy: #245C45;
+      --pu: #8FAF91;
+      --gr: #4D9B68;
+      --ye: #D6A83B;
+      --rd: #E35D5D;
+
+      color-scheme: light;
+    }
+
+    @media(prefers-color-scheme:light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #eef2f8;
+        --card: #fff;
+        --line: #d3dbe8;
+        --tx: #152033;
+        --mu: #56627a;
+        --cy: #0891b2;
+        --pu: #a21caf;
+        --gr: #059669;
+        --ye: #a16207;
+        --rd: #dc2626;
+        color-scheme: light
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    body {
+      margin: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg);
+      color: var(--tx);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    .w {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 16px
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0
+    }
+
+    h1 span {
+      color: var(--pu)
+    }
+
+    h2 {
+      font-size: 12px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--pu);
+      margin: 0 0 10px
+    }
+
+    .sub {
+      color: var(--mu);
+      margin: 2px 0 14px;
+      font-size: 13px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .card.top::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cy), var(--pu))
+    }
+
+    .g {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr
+    }
+
+    @media(min-width:760px) {
+      .g {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+
+    button,
+    .btn {
+      font: inherit;
+      background: transparent;
+      color: var(--cy);
+      border: 1px solid var(--cy);
+      border-radius: 10px;
+      padding: 9px 14px;
+      cursor: pointer;
+      display: inline-block
+    }
+
+    button.p {
+      background: var(--cy);
+      color: #04222a;
+      font-weight: 600
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .pv {
+      position: relative;
+      display: none;
+      margin-top: 12px
+    }
+
+    .pv img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #0006;
+      display: block
+    }
+
+    .bb {
+      position: absolute;
+      border: 2px solid var(--cy);
+      border-radius: 6px;
+      box-shadow: 0 0 12px var(--cy)
+    }
+
+    .bb b {
+      position: absolute;
+      top: -22px;
+      left: -2px;
+      background: var(--cy);
+      color: #04222a;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap
+    }
+
+    .tag {
+      display: inline-block;
+      font: 12px ui-monospace, monospace;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid;
+      margin: 2px 4px 2px 0
+    }
+
+    .c-recyclable {
+      color: var(--cy)
+    }
+
+    .c-reusable {
+      color: var(--pu)
+    }
+
+    .c-biodegradable {
+      color: var(--gr)
+    }
+
+    .c-hazardous {
+      color: var(--rd)
+    }
+
+    .bar {
+      height: 10px;
+      background: var(--line);
+      border-radius: 6px;
+      overflow: hidden
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      transition: width .6s
+    }
+
+    ul {
+      margin: 6px 0;
+      padding-left: 18px
+    }
+
+    li {
+      margin: 3px 0
+    }
+
+    .pipe {
+      display: flex;
+      gap: 4px
+    }
+
+    .st {
+      flex: 1;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 2px;
+      font-size: 11px;
+      color: var(--mu)
+    }
+
+    .st b {
+      display: block;
+      font-size: 22px;
+      color: var(--tx)
+    }
+
+    .st.on {
+      border-color: var(--cy);
+      box-shadow: 0 0 10px #22d3ee55
+    }
+
+    .bins {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px
+    }
+
+    .bn {
+      font-size: 12px
+    }
+
+    .bn .l {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px
+    }
+
+    .alert {
+      color: var(--rd);
+      font-weight: 600;
+      font-size: 12px
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center
+    }
+
+    .stats b {
+      display: block;
+      font-size: 20px
+    }
+
+    .stats span {
+      font-size: 11px;
+      color: var(--mu)
+    }
+
+    .hist {
+      max-height: 190px;
+      overflow: auto;
+      font-size: 13px
+    }
+
+    .hist div {
+      padding: 5px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .chat {
+      max-height: 240px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px
+    }
+
+    .m {
+      padding: 7px 11px;
+      border-radius: 12px;
+      max-width: 88%;
+      font-size: 14px;
+      white-space: pre-wrap
+    }
+
+    .m.u {
+      align-self: flex-end;
+      background: var(--cy);
+      color: #04222a
+    }
+
+    .m.a {
+      background: #7c3aed22;
+      border: 1px solid var(--line)
+    }
+
+    input[type=text],
+    input[type=email],
+    input[type=password],
+    input[type=number],
+    select {
+      width: 100%;
+      font: inherit;
+      background: var(--bg);
+      color: var(--tx);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--mu)
+    }
+
+    .spin {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--line);
+      border-top-color: var(--cy);
+      border-radius: 50%;
+      animation: s 1s linear infinite;
+      vertical-align: -2px
+    }
+
+    @keyframes s {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e5b93c22;
+      border: 1px solid var(--ye);
+      color: var(--ye);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 12px;
+      margin: 2px
+    }
+
+    #auth {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px
+    }
+
+    .ac {
+      width: 100%;
+      max-width: 420px
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin: 12px 0 4px
+    }
+
+    .tabs button {
+      flex: 1
+    }
+
+    .tabs button.on,
+    #chips button.on {
+      background: var(--cy);
+      color: #04222a;
+      font-weight: 600
+    }
+
+    .f label {
+      display: block;
+      font-size: 12px;
+      color: var(--mu);
+      margin: 10px 0 4px
+    }
+
+    .ur {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      font-size: 14px
+    }
+
+    .ur.sel {
+      background: #22d3ee22
+    }
+
+    #chips button {
+      padding: 5px 11px;
+      font-size: 13px
+    }
+
+    .zb {
+      padding: 2px 12px;
+      background: var(--card);
+      font-size: 18px
+    }
+
+    .err {
+      color: var(--rd);
+      font-size: 13px;
+      min-height: 18px;
+      margin: 8px 0
+    }
+
+    .hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px
+    }
+
+    th,
+    td {
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap
+    }
+
+    th {
+      color: var(--mu);
+      font-weight: 500
+    }
+
+    .role {
+      font-size: 11px;
+      border: 1px solid var(--ye);
+      color: var(--ye);
+      border-radius: 20px;
+      padding: 1px 9px
+    }
+
+    .mini {
+      padding: 2px 9px;
+      font-size: 12px;
+      margin: 1px
+    }
+
+    .hd {
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .card {
+      box-shadow: 0 1px 4px #0003
+    }
+
+    .tabbar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin: 0 0 14px;
+      padding: 5px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50
+    }
+
+    .tabbar button {
+      flex: 1;
+      white-space: nowrap;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      color: var(--mu)
+    }
+
+    .tabbar button.on {
+      background: var(--cy);
+      color: #04222a;
+      font-weight: 600
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .tile {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      font-size: 13px
+    }
+
+    .tile b {
+      display: block;
+      font-size: 26px;
+      line-height: 1.2
+    }
+
+    .stats div {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 4px
+    }
+
+    th {
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: .05em
+    }
+
+    #map {
+      height: 400px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      z-index: 0
+    }
+
+    .wm {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      box-shadow: 0 1px 5px #0007
+    }
+
+    .wm.collected {
+      border-color: #16a34a;
+      background: #dcfce7
+    }
+
+    .wm.processed {
+      border-color: #2563eb
+    }
+
+    .wm.completed {
+      border-color: #7c3aed
+    }
+
+    .you {
+      background: #3b82f6;
+      color: #fff;
+      border-radius: 10px;
+      padding: 1px 8px;
+      font-size: 11px;
+      text-align: center;
+      border: 2px solid #fff
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      border: 1px solid var(--gr);
+      color: var(--tx);
+      padding: 10px 16px;
+      border-radius: 12px;
+      z-index: 9999;
+      max-width: 90%;
+      font-size: 14px
+    }
+
+    /* Final content cleanup across Citizen, Municipality and Admin workspaces. */
+    .eyebrow {
+      display: none !important
+    }
+
+    #sub {
+      display: none !important
+    }
+
+    .nav-caption {
+      display: none !important
+    }
+  </style>
+  <style id="ui2">
+    /* ===== UI v2: sidebar layout, split login, live camera ===== */
+    body {
+      background: radial-gradient(1100px 520px at 8% -10%, #22d3ee18, transparent 60%), var(--bg)
+    }
+
+    .w {
+      max-width: 1180px;
+      padding: 20px 20px 28px
+    }
+
+    .hd {
+      border: 0;
+      margin: 0;
+      padding: 4px 0 12px
+    }
+
+    .hd h1 {
+      font-size: 20px
+    }
+
+    .sub {
+      margin: 0 0 18px
+    }
+
+    .card {
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 2px 12px #0002
+    }
+
+    .card.top::before {
+      height: 0
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0 0 10px
+    }
+
+    /* navigation */
+    .tabbar {
+      border-radius: 18px;
+      padding: 8px
+    }
+
+    .tabbar button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: none;
+      text-align: left;
+      font-size: 14px
+    }
+
+    .tabbar button i {
+      font-style: normal;
+      font-size: 18px;
+      width: 24px;
+      text-align: center
+    }
+
+    @media (min-width: 900px) {
+
+      #cit:not([hidden]),
+      #muni:not([hidden]) {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 20px;
+        align-items: start
+      }
+
+      .tabbar {
+        flex-direction: column;
+        position: sticky;
+        top: 16px;
+        margin: 0;
+        grid-column: 1;
+        grid-row: 1;
+        overflow: visible
+      }
+
+      .cp,
+      .mp {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0
+      }
+
+      .scan-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start
+      }
+
+      .scan-grid .card {
+        margin: 0
+      }
+    }
+
+    @media (max-width: 899px) {
+      .w {
+        padding-bottom: 100px
+      }
+
+      .tabbar {
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        top: auto;
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        margin: 0;
+        z-index: 60;
+        border-radius: 22px;
+        padding: 6px;
+        box-shadow: 0 10px 34px #0007;
+        justify-content: space-around
+      }
+
+      .tabbar button {
+        flex: 1;
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 4px;
+        font-size: 11px;
+        text-align: center
+      }
+
+      .tabbar button i {
+        font-size: 20px;
+        width: auto
+      }
+    }
+
+    /* scan page: camera stage */
+    .stage {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0b1220;
+      border: 1px dashed var(--line);
+      margin-top: 8px
+    }
+
+    .stage video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none
+    }
+
+    .stage.live video {
+      display: block
+    }
+
+    .stage.live {
+      border-style: solid;
+      border-color: var(--cy);
+      box-shadow: 0 0 0 3px #22d3ee33
+    }
+
+    .stage .pv {
+      position: absolute;
+      inset: 0;
+      margin: 0
+    }
+
+    .stage .pv img {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: contain;
+      border-radius: 0
+    }
+
+    .ph {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #93a0b8;
+      text-align: center;
+      padding: 16px
+    }
+
+    .ph .ph-i {
+      font-size: 44px;
+      line-height: 1
+    }
+
+    .ph b {
+      color: #e8edf7;
+      font-size: 16px
+    }
+
+    .stage.live .ph,
+    .stage.has-img .ph {
+      display: none
+    }
+
+    .live-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      border-radius: 20px;
+      padding: 2px 10px;
+      display: none;
+      z-index: 2
+    }
+
+    .stage.live .live-tag {
+      display: block
+    }
+
+    .actions {
+      margin-top: 12px
+    }
+
+    .actions button,
+    .actions .btn {
+      padding: 11px 18px;
+      border-radius: 12px
+    }
+
+    .res-card {
+      min-height: 220px
+    }
+
+    /* login: split layout */
+    #auth {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      padding: 0;
+      min-height: 100vh;
+      align-items: stretch;
+      justify-content: stretch
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 56px;
+      background: linear-gradient(160deg, #0b3b3a, #14213a 60%, #2a1650);
+      color: #e8edf7
+    }
+
+    .hero .logo {
+      font-size: 44px
+    }
+
+    .hero h2 {
+      font-size: 34px;
+      line-height: 1.15;
+      margin: 10px 0 12px;
+      color: #fff
+    }
+
+    .hero p {
+      color: #b6c2d9;
+      max-width: 36ch;
+      margin: 0 0 22px;
+      font-size: 16px
+    }
+
+    .hero ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px
+    }
+
+    .hero li {
+      background: #ffffff12;
+      border: 1px solid #ffffff1f;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px
+    }
+
+    #auth .ac {
+      align-self: center;
+      justify-self: center;
+      margin: 24px;
+      max-width: 440px
+    }
+
+    @media (min-width: 801px) {
+      #auth .ac h1 {
+        display: none
+      }
+    }
+
+    @media (max-width: 800px) {
+      #auth {
+        grid-template-columns: 1fr
+      }
+
+      .hero {
+        padding: 26px 22px
+      }
+
+      .hero h2 {
+        font-size: 24px
+      }
+
+      .hero ul {
+        display: none
+      }
+
+      .hero p {
+        margin-bottom: 0
+      }
+
+      #auth .ac {
+        margin: 16px
+      }
+    }
+  </style>
+  <style id="bg2">
+    /* ===== Eco background + glass surfaces + manual light/dark ===== */
+    :root {
+      --bg: #06130e;
+      --card: #0e211a;
+      --line: #24473a;
+      --tx: #e9f5ee;
+      --mu: #8fb0a0;
+      --glass: rgba(14, 33, 26, .72);
+      --bgimg:
+        radial-gradient(900px 520px at 10% -8%, rgba(52, 211, 153, .22), transparent 60%),
+        radial-gradient(820px 520px at 100% 2%, rgba(34, 211, 238, .14), transparent 55%),
+        radial-gradient(900px 600px at 55% 118%, rgba(163, 230, 53, .12), transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Ctext x='18' y='64' font-size='38' fill='%2386efac' fill-opacity='.06'%3E%E2%99%BB%3C/text%3E%3Ctext x='104' y='146' font-size='28' fill='%2386efac' fill-opacity='.05'%3E%E2%99%BB%3C/text%3E%3C/svg%3E"),
+        linear-gradient(180deg, #071a14, #0a1f1a 52%, #06130e);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg: #ecf8f1;
+        --card: #ffffff;
+        --line: #cfe5d9;
+        --tx: #10261b;
+        --mu: #4f6b5d;
+        --glass: rgba(255, 255, 255, .78);
+        --bgimg:
+          radial-gradient(900px 520px at 10% -8%, rgba(52, 211, 153, .28), transparent 60%),
+          radial-gradient(820px 520px at 100% 2%, rgba(34, 211, 238, .18), transparent 55%),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Ctext x='18' y='64' font-size='38' fill='%23059669' fill-opacity='.07'%3E%E2%99%BB%3C/text%3E%3Ctext x='104' y='146' font-size='28' fill='%23059669' fill-opacity='.06'%3E%E2%99%BB%3C/text%3E%3C/svg%3E"),
+          linear-gradient(180deg, #f3fbf6, #e3f4ea 55%, #d8efe2);
+      }
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #ecf8f1;
+      --card: #ffffff;
+      --line: #cfe5d9;
+      --tx: #10261b;
+      --mu: #4f6b5d;
+      --cy: #0891b2;
+      --pu: #a21caf;
+      --gr: #059669;
+      --ye: #a16207;
+      --rd: #dc2626;
+      --glass: rgba(255, 255, 255, .78);
+      --bgimg:
+        radial-gradient(900px 520px at 10% -8%, rgba(52, 211, 153, .28), transparent 60%),
+        radial-gradient(820px 520px at 100% 2%, rgba(34, 211, 238, .18), transparent 55%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Ctext x='18' y='64' font-size='38' fill='%23059669' fill-opacity='.07'%3E%E2%99%BB%3C/text%3E%3Ctext x='104' y='146' font-size='28' fill='%23059669' fill-opacity='.06'%3E%E2%99%BB%3C/text%3E%3C/svg%3E"),
+        linear-gradient(180deg, #f3fbf6, #e3f4ea 55%, #d8efe2);
+    }
+
+    body {
+      background: var(--bgimg);
+      background-color: var(--bg);
+      background-attachment: fixed;
+      min-height: 100vh
+    }
+
+    .card {
+      background: var(--card);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px)
+    }
+
+    .tabbar {
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px)
+    }
+
+    .stage.busy::after {
+      content: "Analysing…";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(0, 0, 0, .55);
+      color: #fff;
+      font-weight: 600;
+      font-size: 16px;
+      z-index: 3
+    }
+
+    #theme {
+      padding: 4px 10px;
+      font-size: 14px
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        scroll-behavior: auto !important
+      }
+    }
+  </style>
+
+  <style id="eco-redesign">
+    :root {
+      --bg: #f1f8f4;
+      --card: #fff;
+      --line: #dcebe1;
+      --tx: #183328;
+      --mu: #65796e;
+      --cy: #218653;
+      --pu: #8a6bb5;
+      --gr: #23965d;
+      --ye: #d69b28;
+      --rd: #d94b4b;
+      --glass: #ffffff;
+      color-scheme: light;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #10251b;
+      --card: #193528;
+      --line: #315443;
+      --tx: #edf8f0;
+      --mu: #b0c7b8;
+      --cy: #54c887;
+      --pu: #c2a6e7;
+      --gr: #54c887;
+      --ye: #efc15c;
+      --rd: #ff7777;
+      --glass: #193528;
+      color-scheme: dark;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f4faf6 0%, #e8f5ed 52%, #f7fbf8 100%);
+      color: var(--tx);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif
+    }
+
+    :root[data-theme="dark"] body {
+      background: linear-gradient(135deg, #10251b, #173a2a)
+    }
+
+    .w {
+      max-width: 1440px;
+      padding: 22px 28px 40px
+    }
+
+    #app .hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 8px 28px #173c2410
+    }
+
+    #app .hd h1 {
+      font-size: 22px;
+      font-weight: 850;
+      letter-spacing: -.7px;
+      color: var(--tx)
+    }
+
+    h1 span {
+      color: #218653
+    }
+
+    #app .sub {
+      margin: 0 0 18px 4px;
+      color: var(--mu);
+      font-size: 13px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 8px 28px #173c240b;
+      margin-bottom: 16px
+    }
+
+    h2 {
+      font-size: 17px;
+      letter-spacing: -.2px;
+      text-transform: none;
+      color: var(--tx);
+      margin: 3px 0 0
+    }
+
+    .eyebrow {
+      display: block;
+      color: #218653;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      margin-bottom: 4px
+    }
+
+    .note {
+      color: var(--mu)
+    }
+
+    /* Replace the desktop sidebar with a clean horizontal navigation bar */
+    #cit:not([hidden]),
+    #muni:not([hidden]) {
+      display: block !important
+    }
+
+    .tabbar {
+      position: static !important;
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 20px !important;
+      padding: 7px !important;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: 0 5px 18px #173c2408;
+      overflow-x: auto !important
+    }
+
+    .tabbar button {
+      flex: 1 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: center;
+      align-items: center;
+      gap: 9px !important;
+      white-space: nowrap;
+      border: 0 !important;
+      border-radius: 11px !important;
+      padding: 11px 14px !important;
+      color: var(--mu) !important;
+      font-weight: 650;
+      font-size: 13px !important
+    }
+
+    .tabbar button i {
+      font-size: 17px !important;
+      width: auto !important
+    }
+
+    .tabbar button.on {
+      background: #e6f4eb !important;
+      color: #176b3e !important
+    }
+
+    :root[data-theme="dark"] .tabbar button.on {
+      background: #28543b !important;
+      color: #b9f0cd !important
+    }
+
+    .cp,
+    .mp {
+      min-width: 0 !important
+    }
+
+    .scan-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+      gap: 18px;
+      align-items: start
+    }
+
+    .scan-workspace>.card {
+      margin: 0;
+      min-width: 0
+    }
+
+    .scan-card {
+      grid-column: 1;
+      grid-row: 1 / span 2
+    }
+
+    .twin-card {
+      grid-column: 2;
+      grid-row: 1
+    }
+
+    .history-card {
+      grid-column: 2;
+      grid-row: 2
+    }
+
+    .result-card {
+      grid-column: 1 / -1;
+      grid-row: 3
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px
+    }
+
+    .soft-pill {
+      border: 1px solid var(--line);
+      background: #f3faf5;
+      color: #557365;
+      border-radius: 99px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    :root[data-theme="dark"] .soft-pill {
+      background: #234331;
+      color: #c4dece
+    }
+
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--gr);
+      font-size: 11px;
+      font-weight: 700
+    }
+
+    .live-status i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2db66b;
+      box-shadow: 0 0 0 4px #2db66b20
+    }
+
+    .stage {
+      aspect-ratio: 4/3;
+      background: #e8f3ec;
+      border: 1.5px dashed #b8d7c4;
+      border-radius: 17px;
+      margin-top: 4px
+    }
+
+    :root[data-theme="dark"] .stage {
+      background: #10291d;
+      border-color: #426c53
+    }
+
+    .ph {
+      color: #71897b
+    }
+
+    .ph b {
+      color: #254b36;
+      font-size: 16px
+    }
+
+    :root[data-theme="dark"] .ph b {
+      color: #e2f3e8
+    }
+
+    .ph .ph-i {
+      display: grid;
+      place-items: center;
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      background: #d8efdf;
+      color: #218653;
+      font-size: 36px;
+      margin-bottom: 10px
+    }
+
+    .actions {
+      display: flex;
+      gap: 9px;
+      margin-top: 15px
+    }
+
+    button,
+    .btn {
+      border: 1px solid #c7dfd0;
+      color: #236b43;
+      background: #fff;
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-weight: 650;
+      transition: .18s ease
+    }
+
+    button:hover,
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: #218653;
+      box-shadow: 0 5px 14px #21865316
+    }
+
+    button.p {
+      background: #218653;
+      color: white;
+      border-color: #218653
+    }
+
+    button.p:hover {
+      background: #176b3e
+    }
+
+    .pipe {
+      gap: 8px
+    }
+
+    .st {
+      background: #f8fcf9;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 12px 5px
+    }
+
+    .st b {
+      font-size: 23px;
+      color: var(--tx)
+    }
+
+    .st.on {
+      border-color: #8dc9a4;
+      box-shadow: 0 0 0 3px #21865312
+    }
+
+    .bins {
+      gap: 13px
+    }
+
+    .bn {
+      font-size: 12px
+    }
+
+    .bar {
+      height: 9px;
+      background: #e5f0e9;
+      border-radius: 99px
+    }
+
+    .bar i {
+      border-radius: 99px
+    }
+
+    .hist {
+      max-height: 245px;
+      overflow: auto
+    }
+
+    .hist div {
+      padding: 11px 2px;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+      font-size: 12px
+    }
+
+    .result-empty {
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      color: var(--mu);
+      padding: 22px
+    }
+
+    .result-empty b {
+      color: var(--tx);
+      font-size: 15px
+    }
+
+    .result-empty span:last-child {
+      font-size: 12px
+    }
+
+    .result-icon {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: #e5f5eb;
+      color: #218653;
+      font-size: 22px
+    }
+
+    .res-card {
+      min-height: 140px
+    }
+
+    #res:not(.result-empty) {
+      color: var(--tx);
+      font-size: 14px;
+      line-height: 1.65
+    }
+
+    #auth {
+      background: linear-gradient(135deg, #eaf6ee, #f8fcf9);
+      color: #183328
+    }
+
+    #auth .hero {
+      background: linear-gradient(145deg, #145b36, #218653 60%, #67b987);
+      color: #fff
+    }
+
+    #auth .hero p {
+      color: #e0f3e6
+    }
+
+    #auth .ac {
+      background: #fff;
+      border: 1px solid #dcebe1;
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 18px 60px #174b2b18
+    }
+
+    #auth .ac h1 {
+      color: #183328
+    }
+
+    #auth .ac h1 span {
+      color: #218653
+    }
+
+    input[type=text],
+    input[type=email],
+    input[type=password],
+    input[type=number],
+    select {
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--tx);
+      border-radius: 11px;
+      padding: 11px 13px
+    }
+
+    .f label {
+      color: var(--mu);
+      font-weight: 650
+    }
+
+    #map {
+      border-radius: 14px
+    }
+
+    #toast {
+      box-shadow: 0 10px 30px #173c2422
+    }
+
+    @media(max-width:900px) {
+      .w {
+        padding: 12px 12px 28px
+      }
+
+      #app .hd {
+        padding: 12px;
+        flex-wrap: wrap
+      }
+
+      .scan-workspace {
+        grid-template-columns: 1fr
+      }
+
+      .scan-card,
+      .twin-card,
+      .history-card,
+      .result-card {
+        grid-column: 1;
+        grid-row: auto
+      }
+
+      .tabbar {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 70 !important;
+        flex-wrap: nowrap !important
+      }
+
+      .tabbar button {
+        flex: 1 0 auto !important;
+        padding: 9px 12px !important
+      }
+
+      .tabbar button span {
+        font-size: 12px
+      }
+    }
+
+    @media(max-width:560px) {
+      #app .hd h1 {
+        font-size: 18px
+      }
+
+      #app .hd .row {
+        gap: 6px
+      }
+
+      #who {
+        max-width: 110px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap
+      }
+
+      .card {
+        padding: 15px;
+        border-radius: 16px
+      }
+
+      .actions button,
+      .actions .btn {
+        flex: 1;
+        text-align: center;
+        padding: 10px 8px;
+        font-size: 12px
+      }
+
+      .pipe {
+        flex-wrap: wrap
+      }
+
+      .st {
+        min-width: calc(50% - 5px)
+      }
+
+      .bins {
+        grid-template-columns: 1fr
+      }
+
+      .section-heading {
+        align-items: flex-start
+      }
+    }
+  </style>
+
+
+  <style id="professional-shell">
+    :root {
+      --bg: #f3f8f5;
+      --card: #fff;
+      --line: #dce8e0;
+      --tx: #1b3025;
+      --mu: #718076;
+      --cy: #247b4b;
+      --pu: #657b6c;
+      --gr: #24945a;
+      --ye: #b98220;
+      --rd: #c84b4b;
+      color-scheme: light
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #101f17;
+      --card: #182d21;
+      --line: #30483a;
+      --tx: #edf5ef;
+      --mu: #a9b9ae;
+      --cy: #65bd87;
+      --pu: #b6c7bb;
+      --gr: #65bd87;
+      --ye: #e3bd67;
+      --rd: #f17c7c;
+      color-scheme: dark
+    }
+
+    body {
+      background: var(--bg) !important;
+      color: var(--tx)
+    }
+
+    .w {
+      max-width: 1500px !important;
+      padding: 24px clamp(14px, 3vw, 42px) 48px !important
+    }
+
+    #app .hd {
+      border-radius: 18px;
+      padding: 16px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 16px #193c2608
+    }
+
+    #app .hd h1 {
+      font-size: 21px;
+      letter-spacing: -.55px
+    }
+
+    #app .hd h1:first-letter {
+      color: var(--gr)
+    }
+
+    #app .sub {
+      margin: 0 0 18px 2px;
+      font-size: 13px
+    }
+
+    .nav-shell {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 12px 12px;
+      margin: 0 0 20px;
+      box-shadow: 0 4px 18px #173c2408
+    }
+
+    .nav-caption {
+      font-size: 9px;
+      letter-spacing: 1.7px;
+      font-weight: 800;
+      color: var(--mu);
+      padding: 2px 7px 8px
+    }
+
+    .tabbar {
+      border: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      gap: 5px !important;
+      overflow-x: auto !important;
+      scrollbar-width: thin
+    }
+
+    .tabbar button {
+      flex: 0 0 auto !important;
+      min-height: 40px;
+      padding: 9px 12px !important;
+      border: 1px solid transparent !important;
+      border-radius: 10px !important;
+      font-size: 12px !important;
+      font-weight: 650 !important;
+      color: var(--mu) !important;
+      background: transparent !important;
+      gap: 8px !important
+    }
+
+    .tabbar button i {
+      font-style: normal;
+      font-size: 16px !important;
+      font-weight: 500;
+      color: var(--gr);
+      width: 18px !important;
+      text-align: center
+    }
+
+    .tabbar button:hover {
+      background: #f0f7f2 !important;
+      box-shadow: none !important;
+      transform: none !important
+    }
+
+    .tabbar button:disabled {
+      opacity: .48;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important
+    }
+
+    .tabbar button.on {
+      background: #e8f4ec !important;
+      color: #17633a !important;
+      border-color: #d7eadc !important
+    }
+
+    .tabbar button.on i {
+      color: #17633a
+    }
+
+    :root[data-theme="dark"] .tabbar button.on {
+      background: #254735 !important;
+      color: #c5efd1 !important;
+      border-color: #345b43 !important
+    }
+
+    .card {
+      border-radius: 16px !important;
+      box-shadow: 0 4px 18px #173c2408 !important;
+      padding: 20px !important
+    }
+
+    .card h2 {
+      font-size: 16px !important;
+      font-weight: 750 !important;
+      letter-spacing: -.25px !important
+    }
+
+    .eyebrow {
+      font-size: 9px;
+      letter-spacing: 1.5px
+    }
+
+    .section-heading {
+      margin-bottom: 14px
+    }
+
+    .stage {
+      border-radius: 14px
+    }
+
+    .stage .ph .ph-i {
+      border-radius: 15px
+    }
+
+    .actions {
+      flex-wrap: wrap
+    }
+
+    .category-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px
+    }
+
+    .category-admin-grid>div {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 13px;
+      background: var(--bg)
+    }
+
+    .category-admin-grid b {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px
+    }
+
+    .category-admin-grid span {
+      display: block;
+      font-size: 11px;
+      color: var(--mu);
+      line-height: 1.5
+    }
+
+    .admin-number {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin: 7px 0 2px
+    }
+
+    .table-wrap {
+      overflow: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px
+    }
+
+    th {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--mu);
+      font-weight: 800
+    }
+
+    .mini {
+      font-size: 11px;
+      padding: 7px 10px
+    }
+
+    .role-select {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px
+    }
+
+    .role-select button {
+      min-height: 42px
+    }
+
+    .role-select button.on {
+      background: #e8f4ec !important;
+      color: #17633a !important;
+      border-color: #cde5d4 !important
+    }
+
+    @media(max-width:760px) {
+      .w {
+        padding: 12px !important
+      }
+
+      .nav-shell {
+        padding: 9px;
+        border-radius: 13px
+      }
+
+      .tabbar button {
+        padding: 9px 11px !important
+      }
+
+      .card {
+        padding: 15px !important
+      }
+
+      #app .hd {
+        align-items: flex-start;
+        flex-wrap: wrap
+      }
+
+      .admin-stats {
+        grid-template-columns: 1fr 1fr
+      }
+    }
+  </style>
+
+
+  <style id="final-professional-layout">
+    :root {
+      --bg: #f2f7f3;
+      --card: #fff;
+      --line: #dce8df;
+      --tx: #1d3327;
+      --mu: #718176;
+      --cy: #247a4b;
+      --pu: #657d6c;
+      --gr: #26965b;
+      --ye: #b98220;
+      --rd: #c84b4b;
+      color-scheme: light
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #101d16;
+      --card: #17291f;
+      --line: #30483a;
+      --tx: #edf5ef;
+      --mu: #a7b8ac;
+      --cy: #68bd87;
+      --pu: #b4c6ba;
+      --gr: #68bd87;
+      --ye: #e4bd67;
+      --rd: #ef8181;
+      color-scheme: dark
+    }
+
+    body {
+      background: var(--bg) !important;
+      color: var(--tx) !important
+    }
+
+    #app.w {
+      max-width: 1600px !important;
+      padding: 22px clamp(14px, 2.4vw, 36px) 42px !important
+    }
+
+    #app .hd {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 14px #183c2608
+    }
+
+    :root[data-theme="dark"] #app .hd {
+      background: var(--card)
+    }
+
+    #app .hd h1 {
+      font-size: 21px;
+      letter-spacing: -.5px;
+      color: var(--tx)
+    }
+
+    #app .hd h1 span {
+      color: #247a4b
+    }
+
+    #app .sub {
+      margin: 0 0 18px 2px;
+      color: var(--mu)
+    }
+
+    /* Desktop: true vertical navigation rail with a single content canvas. */
+    @media(min-width:1000px) {
+
+      #cit:not([hidden]),
+      #muni:not([hidden]) {
+        display: grid !important;
+        grid-template-columns: 238px minmax(0, 1fr) !important;
+        gap: 22px !important;
+        align-items: start !important
+      }
+
+      #cit>.nav-shell,
+      #muni>.nav-shell {
+        grid-column: 1;
+        grid-row: 1;
+        position: sticky;
+        top: 18px;
+        margin: 0 !important;
+        padding: 14px 12px !important;
+        border-radius: 17px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        box-shadow: 0 5px 22px #193c2609
+      }
+
+      #cit>.cp,
+      #muni>.mp {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0
+      }
+
+      .nav-caption {
+        padding: 4px 10px 12px;
+        font-size: 9px;
+        letter-spacing: 1.7px
+      }
+
+      .tabbar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px !important;
+        overflow: visible !important
+      }
+
+      .tabbar button {
+        width: 100%;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        min-height: 43px;
+        padding: 10px 12px !important;
+        border-radius: 10px !important;
+        font-size: 13px !important;
+        white-space: normal !important
+      }
+
+      .tabbar button span {
+        white-space: normal;
+        line-height: 1.25
+      }
+
+      #admin:not([hidden]) {
+        display: grid !important;
+        grid-template-columns: 238px minmax(0, 1fr) !important;
+        gap: 0 22px !important;
+        align-items: start
+      }
+
+      #admin>.nav-shell {
+        grid-column: 1;
+        grid-row: 1 / span 4;
+        position: sticky;
+        top: 18px;
+        margin: 0 !important;
+        padding: 14px 12px !important;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        background: var(--card)
+      }
+
+      #admin>.admin-stats,
+      #admin>.card {
+        grid-column: 2;
+        min-width: 0
+      }
+
+      #admin>.admin-stats {
+        grid-row: 1;
+        margin-bottom: 0
+      }
+
+      #admin>#adminUsersCard {
+        grid-row: 2
+      }
+
+      #admin>#adminCategoriesCard {
+        grid-row: 3
+      }
+
+      #admin>#adminReportsCard {
+        grid-row: 4
+      }
+
+      #admin .admin-nav {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important
+      }
+
+      #admin .admin-nav button {
+        width: 100%;
+        justify-content: flex-start !important
+      }
+    }
+
+    /* Keep scan tools visually connected without a huge empty camera panel. */
+    .scan-workspace {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr) !important;
+      gap: 16px !important;
+      align-items: start
+    }
+
+    .scan-card {
+      grid-column: 1 !important;
+      grid-row: 1 !important
+    }
+
+    .twin-card {
+      grid-column: 2 !important;
+      grid-row: 1 !important
+    }
+
+    .history-card {
+      grid-column: 2 !important;
+      grid-row: 2 !important
+    }
+
+    .result-card {
+      grid-column: 1 / -1 !important;
+      grid-row: 3 !important
+    }
+
+    .stage {
+      aspect-ratio: 16/7 !important;
+      max-height: 350px !important;
+      min-height: 230px !important;
+      background: #edf5ef !important
+    }
+
+    :root[data-theme="dark"] .stage {
+      background: #13271c !important
+    }
+
+    .scan-workspace>.card {
+      min-width: 0
+    }
+
+    /* Auth screen: restrained forest-green brand palette, no cyan/purple accents. */
+    #auth {
+      background: linear-gradient(135deg, #eef6f0 0%, #f8fbf8 55%, #e6f1e9 100%) !important;
+      color: #1d3327 !important
+    }
+
+    #auth .hero {
+      background: linear-gradient(150deg, #123f29 0%, #17613b 58%, #247a4b 100%) !important;
+      color: #fff !important
+    }
+
+    #auth .hero .logo {
+      font-size: 42px
+    }
+
+    #auth .hero h2 {
+      color: #fff !important;
+      font-size: clamp(28px, 3vw, 40px) !important;
+      letter-spacing: -1px
+    }
+
+    #auth .hero p {
+      color: #d8eade !important
+    }
+
+    #auth .hero li {
+      background: #ffffff10 !important;
+      border-color: #ffffff26 !important
+    }
+
+    #auth .ac {
+      background: #fff !important;
+      border: 1px solid #dce8df !important;
+      border-radius: 20px !important;
+      box-shadow: 0 18px 55px #173c2414 !important;
+      color: #1d3327 !important
+    }
+
+    #auth .ac h1 {
+      color: #1d3327 !important
+    }
+
+    #auth .ac h1 span {
+      color: #247a4b !important
+    }
+
+    #auth .tabs button {
+      color: #52715e !important;
+      border-color: #dce8df !important;
+      background: #f7faf7 !important
+    }
+
+    #auth .tabs button.on,
+    #auth .role-select button.on {
+      background: #e7f3ea !important;
+      color: #17633a !important;
+      border-color: #bcd9c5 !important
+    }
+
+    #auth input,
+    #auth select {
+      background: #fbfdfb !important;
+      color: #1d3327 !important;
+      border: 1px solid #d6e3da !important
+    }
+
+    #auth button.p {
+      background: #247a4b !important;
+      border-color: #247a4b !important;
+      color: #fff !important
+    }
+
+    #auth button.p:hover {
+      background: #17613b !important
+    }
+
+    #auth .f label {
+      color: #405b49 !important
+    }
+
+    @media(max-width:999px) {
+
+      #cit:not([hidden]),
+      #muni:not([hidden]) {
+        display: block !important
+      }
+
+      #cit>.nav-shell,
+      #muni>.nav-shell {
+        position: sticky;
+        top: 0;
+        z-index: 80;
+        margin: 0 0 14px !important;
+        padding: 9px 10px !important
+      }
+
+      .tabbar {
+        display: flex !important;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        gap: 5px !important;
+        scrollbar-width: thin
+      }
+
+      .tabbar button {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        white-space: nowrap !important
+      }
+
+      #admin:not([hidden]) {
+        display: block !important
+      }
+
+      #admin>.nav-shell {
+        position: sticky;
+        top: 0;
+        z-index: 80;
+        margin-bottom: 14px !important
+      }
+
+      #admin .admin-nav {
+        display: flex !important;
+        flex-direction: row !important;
+        overflow-x: auto !important
+      }
+
+      #admin>.admin-stats,
+      #admin>.card {
+        margin-left: 0 !important
+      }
+
+      .scan-workspace {
+        grid-template-columns: 1fr !important
+      }
+
+      .scan-card,
+      .twin-card,
+      .history-card,
+      .result-card {
+        grid-column: 1 !important;
+        grid-row: auto !important
+      }
+
+      .stage {
+        aspect-ratio: 16/8 !important;
+        max-height: 320px !important
+      }
+    }
+
+    @media(max-width:560px) {
+      #auth .hero {
+        padding: 25px 22px !important
+      }
+
+      #auth .ac {
+        margin: 12px !important;
+        padding: 20px !important
+      }
+
+      .category-admin-grid {
+        grid-template-columns: 1fr 1fr !important
+      }
+    }
+  </style>
+
+
+  <style id="focused-citizen-workspace">
+    .dashboard-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 2px 0 18px
+    }
+
+    .dashboard-head h2 {
+      font-size: 24px;
+      letter-spacing: -.6px;
+      text-transform: none;
+      color: var(--tx);
+      margin: 4px 0
+    }
+
+    .dashboard-head p,
+    .pickup-intro p {
+      margin: 0;
+      color: var(--mu);
+      font-size: 13px
+    }
+
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px
+    }
+
+    .dash-stat {
+      margin: 0 !important;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 128px
+    }
+
+    .dash-stat span {
+      font-size: 12px;
+      color: var(--mu);
+      font-weight: 650
+    }
+
+    .dash-stat b {
+      font-size: 27px;
+      letter-spacing: -.7px;
+      color: var(--tx)
+    }
+
+    .dash-stat small {
+      font-size: 11px;
+      color: var(--mu)
+    }
+
+    .dashboard-lower {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+      gap: 16px
+    }
+
+    .dashboard-lower>.card {
+      margin: 0
+    }
+
+    .dash-recent {
+      display: grid;
+      gap: 0
+    }
+
+    .dash-activity {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px
+    }
+
+    .dash-activity:last-child {
+      border-bottom: 0
+    }
+
+    .dash-activity small {
+      display: block;
+      color: var(--mu);
+      font-size: 11px;
+      margin-top: 3px
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 12px
+    }
+
+    .quick-actions button {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--tx);
+      padding: 13px;
+      border-radius: 11px;
+      font-weight: 650
+    }
+
+    .quick-actions button i {
+      font-style: normal;
+      color: var(--gr);
+      font-size: 18px
+    }
+
+    .pickup-intro {
+      margin-bottom: 15px !important
+    }
+
+    .pickup-intro h2 {
+      font-size: 21px;
+      letter-spacing: -.4px;
+      text-transform: none;
+      color: var(--tx);
+      margin: 4px 0 6px
+    }
+
+    .pickup-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr);
+      gap: 15px;
+      align-items: start
+    }
+
+    .pickup-grid>.card {
+      margin: 0
+    }
+
+    #p-scan .scan-workspace {
+      grid-template-columns: minmax(0, 1fr) !important;
+      max-width: 980px
+    }
+
+    #p-scan .scan-card,
+    #p-scan .result-card {
+      grid-column: 1 !important;
+      grid-row: auto !important
+    }
+
+    #p-me .g {
+      grid-template-columns: minmax(0, 1fr) !important;
+      max-width: 900px
+    }
+
+    #p-me .stats {
+      grid-template-columns: repeat(4, minmax(0, 1fr))
+    }
+
+    @media(max-width:1100px) {
+      .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+    }
+
+    @media(max-width:760px) {
+
+      .dashboard-lower,
+      .pickup-grid {
+        grid-template-columns: 1fr
+      }
+
+      .dashboard-head {
+        align-items: flex-start
+      }
+
+      .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      #p-me .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+    }
+  </style>
+
+  <style id="connected-modules">
+
+  </style>
+
+  <style id="final-polish-dec-2026">
+    :root {
+      --bg: #f2f7f3;
+      --card: #fff;
+      --line: #dce8df;
+      --tx: #1c3327;
+      --mu: #728177;
+      --cy: #247a4b;
+      --pu: #667c6d;
+      --gr: #258b55;
+      --ye: #a87519;
+      --rd: #c34b4b;
+      color-scheme: light
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #101d16;
+      --card: #17291f;
+      --line: #30483a;
+      --tx: #edf5ef;
+      --mu: #a7b8ac;
+      --cy: #68bd87;
+      --pu: #b4c6ba;
+      --gr: #68bd87;
+      --ye: #e4bd67;
+      --rd: #ef8181;
+      color-scheme: dark
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      background: var(--bg) !important;
+      color: var(--tx) !important;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important
+    }
+
+    #app.w {
+      max-width: 1720px !important;
+      width: 100%;
+      padding: 22px clamp(14px, 2.3vw, 36px) 48px !important
+    }
+
+    #app .hd {
+      background: var(--card) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 17px !important;
+      padding: 15px 20px !important;
+      box-shadow: 0 8px 28px #183c2608 !important;
+      min-height: 68px;
+      position: relative;
+      z-index: 2
+    }
+
+    #app .hd h1 {
+      font-size: 21px !important;
+      font-weight: 800;
+      letter-spacing: -.65px;
+      color: var(--tx) !important
+    }
+
+    #app .hd h1 span {
+      color: var(--cy) !important
+    }
+
+    #app .role {
+      background: #e8f3eb !important;
+      color: #1b6940 !important;
+      border: 1px solid #d4e8da !important;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 750
+    }
+
+    #app .sub {
+      font-size: 12px !important;
+      color: var(--mu) !important;
+      margin: 0 0 16px 2px !important;
+      min-height: 0
+    }
+
+    .card {
+      background: var(--card) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 17px !important;
+      box-shadow: 0 7px 24px #1d3a2608 !important
+    }
+
+    .card h2 {
+      color: var(--tx) !important;
+      font-size: 16px !important;
+      letter-spacing: -.35px !important;
+      text-transform: none !important
+    }
+
+    .eyebrow,
+    .nav-caption {
+      color: #397d56 !important;
+      font-weight: 800 !important;
+      letter-spacing: 1.55px !important
+    }
+
+    button,
+    .btn {
+      border-radius: 10px !important;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease !important
+    }
+
+    button.p {
+      background: #247a4b !important;
+      border-color: #247a4b !important;
+      color: white !important;
+      font-weight: 700 !important
+    }
+
+    button.p:hover {
+      background: #195e39 !important;
+      transform: translateY(-1px)
+    }
+
+    input,
+    select,
+    textarea {
+      border: 1px solid var(--line) !important;
+      border-radius: 10px !important;
+      background: var(--card) !important;
+      color: var(--tx) !important;
+      min-height: 42px;
+      padding: 10px 12px !important
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 3px solid #258b551b !important;
+      border-color: #258b55 !important
+    }
+
+    /* Role-based fixed navigation rail. */
+    @media(min-width:1000px) {
+
+      #cit:not([hidden]),
+      #muni:not([hidden]) {
+        display: grid !important;
+        grid-template-columns: 250px minmax(0, 1fr) !important;
+        gap: 22px !important;
+        align-items: start !important
+      }
+
+      #cit>.nav-shell,
+      #muni>.nav-shell {
+        grid-column: 1;
+        grid-row: 1;
+        position: sticky !important;
+        top: 18px !important;
+        align-self: start;
+        height: calc(100vh - 36px);
+        overflow-y: auto;
+        margin: 0 !important;
+        padding: 15px 12px !important;
+        border-radius: 17px !important;
+        background: var(--card) !important;
+        border: 1px solid var(--line) !important;
+        box-shadow: 0 8px 26px #183c2608 !important
+      }
+
+      #cit>.cp,
+      #muni>.mp {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0
+      }
+
+      .tabbar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 5px !important;
+        overflow: visible !important
+      }
+
+      .tabbar button {
+        width: 100% !important;
+        min-height: 43px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        text-align: left !important;
+        padding: 10px 12px !important;
+        border: 1px solid transparent !important;
+        border-radius: 10px !important;
+        color: var(--mu) !important;
+        background: transparent !important;
+        font-size: 12.5px !important;
+        font-weight: 650 !important;
+        white-space: normal !important
+      }
+
+      .tabbar button i {
+        width: 20px !important;
+        flex: 0 0 20px !important;
+        text-align: center !important;
+        font-style: normal !important;
+        color: var(--cy) !important;
+        font-size: 16px !important
+      }
+
+      .tabbar button:hover {
+        background: #f0f7f2 !important
+      }
+
+      :root[data-theme="dark"] .tabbar button:hover {
+        background: #21382a !important
+      }
+
+      .tabbar button.on {
+        background: #e8f3eb !important;
+        color: #17633a !important;
+        border-color: #d4e8da !important
+      }
+
+      :root[data-theme="dark"] .tabbar button.on {
+        background: #254735 !important;
+        color: #c5efd1 !important;
+        border-color: #345b43 !important
+      }
+
+      #admin:not([hidden]) {
+        display: grid !important;
+        grid-template-columns: 250px minmax(0, 1fr) !important;
+        gap: 0 22px !important;
+        align-items: start !important
+      }
+
+      #admin>.nav-shell {
+        grid-column: 1;
+        grid-row: 1 / span 4;
+        position: sticky !important;
+        top: 18px !important;
+        height: calc(100vh - 36px);
+        overflow: auto;
+        margin: 0 !important;
+        padding: 15px 12px !important;
+        border: 1px solid var(--line) !important;
+        border-radius: 17px !important;
+        background: var(--card) !important
+      }
+
+      #admin>.admin-stats,
+      #admin>.card {
+        grid-column: 2;
+        min-width: 0
+      }
+
+      #admin>.admin-stats {
+        grid-row: 1;
+        margin-bottom: 0
+      }
+
+      #admin>#adminUsersCard {
+        grid-row: 2
+      }
+
+      #admin>#adminCategoriesCard {
+        grid-row: 3
+      }
+
+      #admin>#adminReportsCard {
+        grid-row: 4
+      }
+
+      #admin .admin-nav {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important
+      }
+
+      #admin .admin-nav button {
+        width: 100% !important;
+        justify-content: flex-start !important
+      }
+    }
+
+    /* Citizen dashboard layout. */
+    .dashboard-photo {
+      height: 224px;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      margin: 0 0 18px;
+      background: #1d4931
+    }
+
+    .dashboard-photo img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 48%;
+      filter: saturate(.78)
+    }
+
+    .dashboard-photo-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(8, 34, 20, .88) 0%, rgba(8, 34, 20, .58) 48%, rgba(8, 34, 20, .08) 100%)
+    }
+
+    .dashboard-photo-copy {
+      position: absolute;
+      left: clamp(20px, 4vw, 42px);
+      top: 50%;
+      transform: translateY(-50%);
+      max-width: 480px;
+      color: #fff
+    }
+
+    .photo-kicker {
+      font-size: 9px;
+      letter-spacing: 1.8px;
+      font-weight: 800;
+      color: #c6e5d0
+    }
+
+    .dashboard-photo-copy h3 {
+      font-size: clamp(22px, 3vw, 32px);
+      line-height: 1.1;
+      letter-spacing: -.8px;
+      margin: 9px 0;
+      color: #fff
+    }
+
+    .dashboard-photo-copy p {
+      font-size: 12px;
+      color: #e2eee6;
+      margin: 0 0 14px
+    }
+
+    .photo-cta {
+      background: #fff !important;
+      border: 0 !important;
+      color: #1b633b !important;
+      font-size: 12px !important;
+      font-weight: 750 !important;
+      padding: 9px 14px !important
+    }
+
+    .dashboard-stats {
+      gap: 13px !important
+    }
+
+    .dash-stat {
+      min-height: 116px !important;
+      padding: 18px !important
+    }
+
+    .dash-stat b {
+      font-size: 28px !important;
+      letter-spacing: -1px
+    }
+
+    .dashboard-lower {
+      gap: 14px !important
+    }
+
+    .quick-actions {
+      grid-template-columns: 1fr 1fr !important
+    }
+
+    .quick-actions button {
+      background: var(--bg) !important;
+      border-color: var(--line) !important;
+      min-height: 52px
+    }
+
+    /* Scanner page is deliberately vertical: large scanner, compact lifecycle, result last. */
+    #p-scan .scan-workspace {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+      max-width: none !important
+    }
+
+    #p-scan .scan-card {
+      width: 100% !important;
+      order: 1;
+      margin: 0 !important
+    }
+
+    #p-scan .scan-twin-card {
+      width: 100% !important;
+      order: 2;
+      margin: 0 !important;
+      padding: 16px 19px !important
+    }
+
+    #p-scan .result-card {
+      width: 100% !important;
+      order: 4;
+      margin: 0 !important;
+      min-height: 185px
+    }
+
+    #p-scan .stage {
+      width: 100% !important;
+      min-height: 360px !important;
+      max-height: 500px !important;
+      aspect-ratio: 16/7 !important;
+      background: #e8f1eb !important;
+      border: 1px dashed #c7d9cd !important;
+      position: relative;
+      overflow: hidden
+    }
+
+    #p-scan .stage .ph {
+      background: linear-gradient(0deg, rgba(8, 33, 19, .65), rgba(8, 33, 19, .12)), url('https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&w=1600&q=80') center 48%/cover no-repeat !important;
+      color: #fff !important;
+      min-height: 100% !important
+    }
+
+    #p-scan .stage .ph b {
+      color: #fff !important;
+      font-size: 18px !important
+    }
+
+    #p-scan .stage .ph span:not(.ph-i) {
+      color: #edf5ef !important
+    }
+
+    #p-scan .stage .ph .ph-i {
+      display: none !important
+    }
+
+    #p-scan .actions {
+      margin-top: 14px !important;
+      gap: 10px !important
+    }
+
+    #p-scan .actions button,
+    #p-scan .actions .btn {
+      min-height: 44px !important;
+      padding: 11px 18px !important;
+      font-size: 13px !important
+    }
+
+    .scan-lifecycle {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px
+    }
+
+    .scan-lifecycle>div {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 13px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .scan-lifecycle b {
+      font-size: 21px;
+      color: var(--tx)
+    }
+
+    .scan-lifecycle span {
+      font-size: 11px;
+      color: var(--mu)
+    }
+
+    .result-empty {
+      min-height: 125px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 8px !important
+    }
+
+    .result-empty .result-icon {
+      background: #e8f3eb !important;
+      color: #247a4b !important
+    }
+
+    /* Photo-backed login panel and consistent form styling. */
+    #auth {
+      background: #eff6f1 !important;
+      color: #1d3327 !important
+    }
+
+    #auth .hero {
+      background: linear-gradient(90deg, rgba(8, 38, 22, .9), rgba(8, 38, 22, .52)), url('https://images.unsplash.com/photo-1605600659873-d808a13e4d9a?auto=format&fit=crop&w=1400&q=85') center/cover no-repeat !important;
+      color: #fff !important
+    }
+
+    #auth .hero .logo {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: #ffffff1c;
+      border: 1px solid #ffffff40;
+      font-size: 17px;
+      font-weight: 850;
+      letter-spacing: 1px;
+      color: #fff
+    }
+
+    #auth .hero h2 {
+      color: #fff !important
+    }
+
+    #auth .hero p {
+      color: #e3eee6 !important
+    }
+
+    #auth .hero li {
+      background: #ffffff14 !important;
+      border-color: #ffffff25 !important
+    }
+
+    #auth .ac {
+      background: #fff !important;
+      border: 1px solid #dce8df !important;
+      border-radius: 20px !important;
+      box-shadow: 0 18px 55px #173c2414 !important;
+      color: #1d3327 !important
+    }
+
+    #auth .ac h1 {
+      color: #1d3327 !important
+    }
+
+    #auth .ac h1 span {
+      color: #247a4b !important
+    }
+
+    #auth .tabs button {
+      color: #52715e !important;
+      border-color: #dce8df !important;
+      background: #f7faf7 !important
+    }
+
+    #auth .tabs button.on,
+    #auth .role-select button.on {
+      background: #e7f3ea !important;
+      color: #17633a !important;
+      border-color: #bcd9c5 !important
+    }
+
+    #auth input,
+    #auth select {
+      background: #fbfdfb !important;
+      color: #1d3327 !important;
+      border: 1px solid #d6e3da !important
+    }
+
+    #auth button.p {
+      background: #247a4b !important;
+      border-color: #247a4b !important;
+      color: #fff !important
+    }
+
+    /* Clean, consistent tables and responsive behaviour. */
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: auto
+    }
+
+    table {
+      min-width: 620px
+    }
+
+    th {
+      background: var(--bg)
+    }
+
+    td,
+    th {
+      padding: 12px 13px !important
+    }
+
+    tr:last-child td {
+      border-bottom: 0
+    }
+
+    @media(max-width:999px) {
+
+      #cit:not([hidden]),
+      #muni:not([hidden]) {
+        display: block !important
+      }
+
+      #cit>.nav-shell,
+      #muni>.nav-shell {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 80;
+        margin: 0 0 14px !important;
+        padding: 9px 10px !important;
+        height: auto !important
+      }
+
+      #cit .tabbar,
+      #muni .tabbar,
+      #admin .admin-nav {
+        display: flex !important;
+        flex-direction: row !important;
+        overflow-x: auto !important;
+        scrollbar-width: thin !important;
+        gap: 5px !important
+      }
+
+      #cit .tabbar button,
+      #muni .tabbar button,
+      #admin .admin-nav button {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        white-space: nowrap !important
+      }
+
+      .nav-caption {
+        padding-bottom: 7px !important
+      }
+
+      #admin:not([hidden]) {
+        display: block !important
+      }
+
+      #admin>.nav-shell {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 80;
+        height: auto !important;
+        margin-bottom: 14px !important
+      }
+
+      #admin>.admin-stats,
+      #admin>.card {
+        margin-left: 0 !important
+      }
+
+      .scan-lifecycle {
+        grid-template-columns: repeat(4, minmax(0, 1fr))
+      }
+
+      .scan-history-preview {
+        grid-template-columns: 1fr
+      }
+
+      .dashboard-photo {
+        height: 210px
+      }
+    }
+
+    @media(max-width:700px) {
+      #app.w {
+        padding: 12px !important
+      }
+
+      .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important
+      }
+
+      .dashboard-lower,
+      .pickup-grid {
+        grid-template-columns: 1fr !important
+      }
+
+      .dashboard-photo {
+        height: 195px
+      }
+
+      .dashboard-photo-copy {
+        max-width: 80%
+      }
+
+      .dashboard-photo-copy h3 {
+        font-size: 23px
+      }
+
+      .scan-lifecycle {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      #p-scan .stage {
+        min-height: 260px !important;
+        aspect-ratio: 4/3 !important
+      }
+
+      .scan-history-row {
+        padding: 9px
+      }
+
+      .scan-history-row time {
+        font-size: 9px
+      }
+    }
+
+    @media(max-width:440px) {
+      #app .hd {
+        gap: 10px;
+        align-items: flex-start !important;
+        flex-direction: column
+      }
+
+      .dashboard-stats {
+        gap: 9px !important
+      }
+
+      .dash-stat {
+        min-height: 100px !important;
+        padding: 13px !important
+      }
+
+      .dash-stat b {
+        font-size: 23px !important
+      }
+
+      .dashboard-photo-copy {
+        max-width: 90%
+      }
+
+      .dashboard-photo-copy p {
+        max-width: 230px
+      }
+
+      .category-admin-grid {
+        grid-template-columns: 1fr 1fr !important
+      }
+    }
+  </style>
+
+  <style id="municipality-module-polish">
+    .muni-analytics-bars {
+      display: grid;
+      gap: 15px;
+      margin-top: 18px
+    }
+
+    .analytics-row>div:first-child {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 12px
+    }
+
+    .analytics-row>div:first-child span {
+      color: var(--mu)
+    }
+
+    .analytics-row .bar {
+      height: 11px
+    }
+
+    .table-sub {
+      display: block;
+      color: var(--mu);
+      font-size: 10px;
+      margin-top: 3px
+    }
+
+    .status-chip {
+      display: inline-block;
+      text-transform: capitalize;
+      font-size: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 999px;
+      padding: 4px 8px;
+      margin: 0 5px 4px 0;
+      white-space: nowrap
+    }
+
+    #mPickupRows button {
+      white-space: nowrap
+    }
+
+    @media(max-width:700px) {
+      #mPickupRows td {
+        white-space: normal
+      }
+    }
+  </style>
+  <style>
+    #p-dashboard .dashboard-head {
+      margin: 0 0 18px
+    }
+
+    #p-dashboard .dashboard-head h2 {
+      font-size: 26px;
+      margin: 0
+    }
+
+    #p-dashboard .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0 0 20px
+    }
+
+    #p-dashboard .dash-stat {
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px
+    }
+
+    #p-dashboard .dash-stat span {
+      font-size: 13px;
+      color: var(--mu);
+      font-weight: 650
+    }
+
+    #p-dashboard .dash-stat b {
+      font-size: 30px;
+      line-height: 1.1;
+      color: var(--tx)
+    }
+
+    #p-dashboard .dashboard-history-card {
+      margin: 0
+    }
+
+    #p-dashboard .dashboard-history-card .section-heading {
+      margin-bottom: 14px
+    }
+
+    #p-dashboard .dashboard-history-card .section-heading h2 {
+      font-size: 18px;
+      margin: 0
+    }
+
+    @media(max-width:900px) {
+      #p-dashboard .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+    }
+
+    @media(max-width:480px) {
+      #p-dashboard .dashboard-stats {
+        gap: 10px
+      }
+
+      #p-dashboard .dash-stat {
+        min-height: 98px;
+        padding: 13px
+      }
+
+      #p-dashboard .dash-stat b {
+        font-size: 24px
+      }
+    }
+  </style>
+
+  <style id="approved-auth-site-design">
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --site-green: #176b43;
+      --site-deep: #124b32;
+      --site-mint: #e8f3eb;
+      --site-ink: #20352a
+    }
+
+    html,
+    body,
+    button,
+    input,
+    select,
+    textarea {
+      font-family: 'Manrope', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif !important
+    }
+
+    #auth:not([hidden]) {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: flex-start !important;
+      align-items: stretch !important;
+      min-height: 100vh !important;
+      padding: 0 !important;
+      position: relative !important;
+      isolation: isolate !important;
+      background: linear-gradient(115deg, rgba(10, 45, 27, .58), rgba(15, 65, 39, .24)), url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=2200&q=88') center/cover fixed no-repeat !important;
+      color: var(--site-ink) !important
+    }
+
+    #auth:before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 39, 24, .16), rgba(7, 39, 24, .28));
+      z-index: -1
+    }
+
+    .auth-navbar {
+      height: 72px;
+      flex: 0 0 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 6vw, 84px);
+      background: rgba(255, 255, 255, .94);
+      border-bottom: 1px solid rgba(21, 80, 49, .1);
+      box-shadow: 0 4px 22px rgba(10, 44, 27, .08)
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: #174d32;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.5px
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #e8f4eb;
+      color: #16814e;
+      font-size: 25px
+    }
+
+    .auth-navbar nav {
+      display: flex;
+      gap: 28px
+    }
+
+    .auth-navbar nav a {
+      color: #466151;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700
+    }
+
+    .auth-navbar nav a:hover {
+      color: #16814e
+    }
+
+    .auth-main {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 44px 18px 58px
+    }
+
+    #auth .hero {
+      display: none !important
+    }
+
+    #auth .ac {
+      width: min(100%, 460px) !important;
+      max-width: 460px !important;
+      margin: 0 !important;
+      padding: 32px !important;
+      align-self: center !important;
+      justify-self: center !important;
+      background: rgba(255, 255, 255, .97) !important;
+      border: 1px solid rgba(255, 255, 255, .75) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 24px 75px rgba(5, 35, 20, .25) !important;
+      backdrop-filter: blur(12px) !important;
+      color: #20352a !important
+    }
+
+    #auth .ac h1 {
+      display: block !important;
+      margin: 0 0 22px !important;
+      font-size: 24px !important;
+      font-weight: 800 !important;
+      letter-spacing: -.8px !important;
+      color: #20352a !important
+    }
+
+    #auth .ac h1 span {
+      color: #187247 !important
+    }
+
+    #auth #lt {
+      display: none !important
+    }
+
+    #auth .role-select {
+      margin: 0 0 14px !important;
+      gap: 8px !important
+    }
+
+    #auth .tabs {
+      gap: 8px !important
+    }
+
+    #auth .tabs button {
+      min-height: 42px !important;
+      border: 1px solid #dce9df !important;
+      border-radius: 10px !important;
+      background: #f6faf7 !important;
+      color: #4d6857 !important;
+      font-weight: 700 !important
+    }
+
+    #auth .tabs button.on,
+    #auth .role-select button.on {
+      background: #e7f3ea !important;
+      color: #176b43 !important;
+      border-color: #a9cfb5 !important
+    }
+
+    #auth .f label {
+      margin: 13px 0 6px !important;
+      color: #3e5948 !important;
+      font-size: 12px !important;
+      font-weight: 700 !important
+    }
+
+    #auth input,
+    #auth select {
+      width: 100% !important;
+      min-height: 45px !important;
+      padding: 11px 13px !important;
+      border: 1px solid #d8e5dc !important;
+      border-radius: 10px !important;
+      background: #fbfdfb !important;
+      color: #20352a !important;
+      outline: none !important
+    }
+
+    #auth input:focus,
+    #auth select:focus {
+      border-color: #3c9a67 !important;
+      box-shadow: 0 0 0 3px rgba(40, 145, 85, .12) !important
+    }
+
+    #auth button.p {
+      min-height: 46px !important;
+      margin-top: 12px !important;
+      border-radius: 10px !important;
+      background: linear-gradient(135deg, #218653, #14633d) !important;
+      border: 0 !important;
+      color: white !important;
+      font-weight: 800 !important;
+      box-shadow: 0 7px 18px rgba(22, 107, 67, .2) !important
+    }
+
+    #auth button.p:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px)
+    }
+
+    #auth .err {
+      margin: 8px 0 !important
+    }
+
+    @media(max-width:560px) {
+      .auth-navbar {
+        height: 62px;
+        flex-basis: 62px;
+        padding: 0 16px
+      }
+
+      .auth-brand {
+        font-size: 16px
+      }
+
+      .auth-navbar nav {
+        gap: 16px
+      }
+
+      .auth-main {
+        padding: 26px 13px 36px
+      }
+
+      #auth .ac {
+        padding: 23px 19px !important;
+        border-radius: 18px !important
+      }
+
+      #auth .ac h1 {
+        font-size: 21px !important
+      }
+    }
+  </style>
+
+
+  <style id="final-light-dashboard-theme">
+    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+    :root,
+    :root[data-theme="light"],
+    :root[data-theme="dark"] {
+      --bg: #F1F5E9 !important;
+      --card: #FFFFFF !important;
+      --line: #DDE8D8 !important;
+      --tx: #263B36 !important;
+      --mu: #71827A !important;
+      --cy: #245B57 !important;
+      --pu: #B7D6C2 !important;
+      --gr: #91A96B !important;
+      --ye: #B7791F !important;
+      --rd: #D65353 !important;
+      color-scheme: light !important;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      background: #F1F5E9 !important;
+      color: #263B36 !important;
+      font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif !important
+    }
+
+    body,
+    button,
+    input,
+    select,
+    textarea {
+      font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif !important
+    }
+
+    #app {
+      max-width: 1500px !important;
+      margin: 0 auto !important;
+      padding: 24px clamp(14px, 2.5vw, 34px) !important
+    }
+
+    #app .hd {
+      background: #fff !important;
+      border: 1px solid #E1EAE2 !important;
+      border-radius: 16px !important;
+      padding: 15px 20px !important;
+      box-shadow: 0 5px 22px rgba(31, 67, 43, .055) !important
+    }
+
+    #app .hd h1 {
+      color: #145C38 !important;
+      font-weight: 800 !important;
+      letter-spacing: -.6px !important
+    }
+
+    #app .card,
+    #app .nav-shell {
+      background: #fff !important;
+      border: 1px solid #E1EAE2 !important;
+      box-shadow: 0 5px 22px rgba(31, 67, 43, .045) !important;
+      border-radius: 16px !important
+    }
+
+    #app .nav-shell {
+      background: #245B57 !important;
+      border-color: #245B57 !important;
+      color: #fff !important
+    }
+
+    #app .nav-shell * {
+      color: inherit
+    }
+
+    #app .nav-shell .tabbar button {
+      color: #EAF3EE !important
+    }
+
+    #app .nav-shell .tabbar button.on {
+      background: #B7D6C2 !important;
+      color: #245B57 !important;
+      border-color: #B7D6C2 !important
+    }
+
+    #app .nav-shell .nav-caption {
+      color: #D6E8DE !important
+    }
+
+    #cit .tabbar button,
+    #muni .tabbar button,
+    #admin .admin-nav button {
+      font-family: 'Manrope', sans-serif !important;
+      font-weight: 700 !important;
+      color: #65766b !important;
+      border-radius: 10px !important
+    }
+
+    #cit .tabbar button.on,
+    #muni .tabbar button.on,
+    #admin .admin-nav button.on {
+      background: #B7D6C2 !important;
+      color: #245B57 !important;
+      border-color: #B7D6C2 !important
+    }
+
+    #app button.p,
+    #app button.primary {
+      background: #91A96B !important;
+      color: #203D35 !important;
+      border-color: #91A96B !important;
+      border-radius: 10px !important;
+      font-weight: 800 !important
+    }
+
+    #app input,
+    #app select,
+    #app textarea {
+      background: #FBFDFB !important;
+      color: #263B36 !important;
+      border-color: #DCE7DE !important;
+      border-radius: 10px !important
+    }
+
+    #app table {
+      background: #fff !important
+    }
+
+    #app th {
+      color: #52665a !important;
+      background: #F4F8F4 !important
+    }
+
+    #app .note,
+    #app .sub {
+      color: #718078 !important
+    }
+
+    #app .stage {
+      background: #E8F0E4 !important;
+      border-color: #D1E0D0 !important
+    }
+
+    #theme {
+      display: none !important
+    }
+
+    @media(max-width:999px) {
+      #app {
+        padding: 12px !important
+      }
+    }
+
+    /* --- Unified App Shell, Pinned Sidebar & Compact Scanner --- */
+    #app:not([hidden]) {
+      display: grid !important;
+      grid-template-columns: 260px minmax(0, 1fr) !important;
+      gap: 0 !important;
+      max-width: 100% !important;
+      height: 100vh !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: hidden !important
+    }
+
+    .app-sidebar {
+      background: #245B57;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 16px;
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+      border-right: 1px solid #1c4a46
+    }
+
+    .app-sidebar::-webkit-scrollbar {
+      display: none
+    }
+
+    .sidebar-brand {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -.4px;
+      color: #fff;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .14)
+    }
+
+    .sidebar-brand span {
+      color: #B7D6C2
+    }
+
+    .sidebar-profile {
+      margin-top: auto;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px
+    }
+
+    .profile-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0
+    }
+
+    .sidebar-profile .role {
+      background: #B7D6C2 !important;
+      color: #1b4743 !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      padding: 2px 8px !important;
+      border-radius: 999px !important;
+      width: fit-content
+    }
+
+    .sidebar-profile .note {
+      color: #E0EFE7 !important;
+      font-size: 12px !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .btn-out {
+      background: rgba(255, 255, 255, .14) !important;
+      color: #fff !important;
+      border: 1px solid rgba(255, 255, 255, .24) !important;
+      border-radius: 8px !important;
+      padding: 5px 10px !important;
+      font-size: 12px !important;
+      cursor: pointer;
+      flex-shrink: 0
+    }
+
+    .btn-out:hover {
+      background: rgba(255, 255, 255, .24) !important
+    }
+
+    .app-sidebar .nav-shell {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      position: static !important;
+      height: auto !important
+    }
+
+    .app-sidebar .nav-caption {
+      color: #B7D6C2 !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      letter-spacing: .6px !important;
+      margin: 0 0 8px 4px !important
+    }
+
+    .app-sidebar .tabbar {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important
+    }
+
+    .app-sidebar .tabbar button {
+      width: 100% !important;
+      text-align: left !important;
+      padding: 9px 12px !important;
+      border-radius: 10px !important;
+      color: #EAF3EE !important;
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      font-size: 13.5px !important
+    }
+
+    .app-sidebar .tabbar button.on {
+      background: #B7D6C2 !important;
+      color: #1b4743 !important;
+      font-weight: 700 !important
+    }
+
+    .app-main {
+      height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: 20px clamp(16px, 2.4vw, 32px) 32px;
+      background: #F7FAF8
+    }
+
+    .app-main::-webkit-scrollbar,
+    #ml::-webkit-scrollbar {
+      display: none !important
+    }
+
+    #ml {
+      scrollbar-width: none !important
+    }
+
+    #cit:not([hidden]),
+    #muni:not([hidden]),
+    #admin:not([hidden]) {
+      display: block !important
+    }
+
+    #app .stage {
+      min-height: 180px !important;
+      max-height: 240px !important
+    }
+
+    #app .stage img,
+    #app .stage video {
+      max-height: 220px !important;
+      object-fit: contain !important
+    }
+
+    button[disabled] {
+      opacity: .65;
+      cursor: wait !important
+    }
+
+    .wm {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, .28);
+      color: #fff
+    }
+
+    .wm.sorted {
+      background: #f59e0b
+    }
+
+    .wm.collected {
+      background: #2563eb
+    }
+
+    .wm.processed {
+      background: #7c3aed
+    }
+
+    .wm.completed {
+      background: #16a34a
+    }
+
+    @media(max-width:999px) {
+      #app:not([hidden]) {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important
+      }
+
+      .app-sidebar {
+        height: auto;
+        position: static;
+        border-right: none;
+        border-bottom: 1px solid #1c4a46
+      }
+
+      .app-sidebar .tabbar {
+        flex-direction: row !important;
+        flex-wrap: wrap !important
+      }
+
+      .app-sidebar .tabbar button {
+        width: auto !important;
+        padding: 7px 11px !important
+      }
+
+      .app-main {
+        height: auto;
+        overflow: visible;
+        padding: 14px
+      }
+    }
+  </style>
+
+  <style>
+    #mPickupRows input {
+      display: block;
+      width: 150px;
+      min-width: 0;
+      margin: 0 0 6px
+    }
+
+    #mPickupRows td:last-child {
+      min-width: 130px
+    }
+
+    #mPickupRows td:last-child button {
+      margin: 0 4px 4px 0
+    }
+  </style>
+  <style>
+    #printArea {
+      display: none
+    }
+
+    @media print {
+      html body>*:not(#printArea):not(#x1):not(#x2) {
+        display: none !important
+      }
+
+      html,
+      body {
+        background: #fff !important;
+        height: auto !important;
+        overflow: visible !important
+      }
+
+      #printArea {
+        display: block !important;
+        color: #000
+      }
+
+      #printArea table {
+        width: 100%;
+        border-collapse: collapse
+      }
+
+      #printArea th,
+      #printArea td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: left;
+        font-size: 12px
+      }
+    }
+  </style>
+  <style>
+    #mWf input.drv {
+      width: 150px;
+      min-width: 0;
+      margin: 0 8px 0 0;
+      display: inline-block
+    }
+
+    #myCollect {
+      width: 100%
+    }
+  </style>
+  <style>
+    #codeBox[hidden] {
+      display: none !important
+    }
+
+    #auth .code-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch
+    }
+
+    #auth .code-row input {
+      flex: 1;
+      min-width: 0;
+      width: auto !important;
+      margin: 0 !important
+    }
+
+    #auth .code-row button {
+      flex: 0 0 auto;
+      width: auto !important;
+      margin: 0 !important;
+      padding: 0 16px;
+      white-space: nowrap;
+      border: 1px solid #245B57;
+      border-radius: 10px;
+      background: #fff;
+      color: #245B57;
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    #codeNote {
+      margin-top: 6px
+    }
+  </style>
+  <style>
+    html,
+    body,
+    .app-main,
+    #auth {
+      scrollbar-width: none;
+      -ms-overflow-style: none
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    .app-main::-webkit-scrollbar,
+    #auth::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0
+    }
+  </style>
+  <style>
+    .app-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      object-fit: cover;
+      vertical-align: middle;
+      flex: 0 0 auto
+    }
+
+    .sidebar-brand {
+      display: flex !important;
+      align-items: center;
+      gap: 10px
+    }
+
+    #printArea h2 .app-logo {
+      margin-right: 8px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact
+    }
+  </style>
+  <style>
+    #auth .role-select {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 8px;
+      width: 100%
+    }
+
+    #auth .role-select button {
+      width: 100% !important;
+      margin: 0 !important
+    }
+
+    #auth .switch {
+      text-align: center;
+      margin: 14px 0 0;
+      font-size: 14px
+    }
+
+    #auth .switch button {
+      all: unset;
+      cursor: pointer;
+      color: #1a73e8;
+      font-weight: 700
+    }
+
+    #auth .switch button:focus-visible {
+      outline: 2px solid #1a73e8
+    }
+
+    .auth-brand {
+      font-size: 26px !important
+    }
+
+    .auth-brand .app-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px
+    }
+
+    .sidebar-brand {
+      font-size: 25px !important
+    }
+
+    .sidebar-brand .app-logo {
+      width: 62px;
+      height: 62px;
+      border-radius: 15px
+    }
+
+    .quick {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 14px
+    }
+
+    .quick button {
+      text-align: left;
+      padding: 18px 20px;
+      border: 1px solid #d4e6da;
+      border-radius: 16px;
+      background: #eaf4ee;
+      color: #1d4a37;
+      cursor: pointer
+    }
+
+    .quick button:hover {
+      background: #dbeee2
+    }
+
+    .quick b {
+      display: block;
+      font-size: 17px
+    }
+
+    .quick span {
+      font-size: 13px;
+      opacity: .75
+    }
+
+    .pie-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start
+    }
+
+    .pie-grid svg {
+      width: 100%;
+      height: auto;
+      color: #2c3b32
+    }
+
+    @media(max-width:800px) {
+
+      .quick,
+      .pie-grid {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+  <style>
+    .pie-grid>div {
+      min-width: 0
+    }
+
+    .pie-grid table {
+      min-width: 0 !important;
+      width: 100% !important
+    }
+  </style>
+  <style>
+    #auth .pw {
+      position: relative;
+      display: block
+    }
+
+    #auth .pw input {
+      width: 100% !important;
+      box-sizing: border-box;
+      padding-right: 46px !important
+    }
+
+    #auth .pw button {
+      all: unset;
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      display: flex;
+      color: #5c6f63
+    }
+
+    #auth .pw button.shown .slash {
+      display: none
+    }
+
+    #auth .pw button:focus-visible {
+      outline: 2px solid #1a73e8
+    }
+
+    #auth .forgot {
+      text-align: right;
+      margin: 8px 0 0;
+      font-size: 13px
+    }
+
+    #auth .forgot button {
+      all: unset;
+      cursor: pointer;
+      color: #1a73e8;
+      font-weight: 700
+    }
+
+    #ff[hidden] {
+      display: none !important
+    }
+  </style>
+  <style>
+    #p-over:not([hidden]) {
+      display: flex !important;
+      flex-direction: column;
+      gap: 14px;
+      min-height: calc(100vh - 40px)
+    }
+
+    #p-over>* {
+      margin: 0 !important
+    }
+
+    #p-over .over-fill {
+      flex: 1;
+      align-items: stretch
+    }
+
+    #p-over .over-fill .card {
+      margin: 0 !important;
+      height: 100%;
+      box-sizing: border-box
+    }
+
+    .over-row {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border: 0;
+      border-bottom: 1px solid #dde8e0;
+      background: none;
+      color: inherit;
+      text-align: left;
+      cursor: pointer
+    }
+
+    .over-row small {
+      display: block;
+      opacity: .7
+    }
+
+    .over-row em {
+      font-style: normal;
+      white-space: nowrap
+    }
+  </style>
+
+  <style id="mobile-final-tweaks">
+    /* Small-screen layout safety */
+    @media (max-width: 600px) {
+
+      html,
+      body {
+        max-width: 100%;
+        overflow-x: hidden;
+      }
+
+      #app.w {
+        width: 100%;
+        min-width: 0;
+      }
+
+      #app .card,
+      #cit,
+      #muni,
+      #admin {
+        min-width: 0;
+      }
+
+      #app input,
+      #app select,
+      #app textarea {
+        max-width: 100%;
+        min-width: 0;
+      }
+
+      .table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      #cit .tabbar,
+      #muni .tabbar,
+      #admin .admin-nav {
+        max-width: 100%;
+        overscroll-behavior-x: contain;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div id="auth">
+    <header class="auth-navbar">
+      <a class="auth-brand" href="#auth" aria-label="EcoSmart home"><img class="app-logo" src="logo.png"
+          alt=""><span>EcoSmart</span></a>
+      <nav aria-label="Main navigation"><a href="#auth">Home</a><a href="#auth">Account</a></nav>
+    </header>
+    <main class="auth-main">
+      <div class="card top ac">
+        <h1>Welcome to <span>EcoSmart</span></h1>
+        <div class="tabs role-select"><button id="rC" class="on">Citizen</button><button id="rM">Municipality</button>
+        </div>
+        <p class="sub" id="lt" style="margin:8px 0 0">Access your personal recycling workspace.</p>
+        <div class="f" id="fl"><label>Email</label><input id="lE" type="email"
+            autocomplete="email"><label>Password</label><input id="lP" type="password" autocomplete="current-password">
+          <p class="forgot"><button type="button" id="toForgot">Forgot password?</button></p>
+          <div class="err" id="el"></div><button class="p" id="bl" style="width:100%">Log in</button>
+          <p class="switch">Don’t have an account? <button type="button" id="tr">Sign up</button></p>
+        </div>
+        <div class="f" id="ff" hidden><label>Email</label><input id="fE" type="email" autocomplete="email">
+          <label>Code from your email</label>
+          <div class="code-row"><input id="fK" type="text" inputmode="numeric" maxlength="6"
+              autocomplete="one-time-code" placeholder="6-digit code"><button type="button" id="fGet">Get code</button>
+          </div>
+          <label>New password (min 10 characters)</label><input id="fP" type="password"
+            autocomplete="new-password"><label>Confirm new password</label><input id="fP2" type="password"
+            autocomplete="new-password">
+          <div class="err" id="ef"></div><button class="p" id="fSave" style="width:100%">Reset password</button>
+          <p class="switch"><button type="button" id="fBack">Back to Log in</button></p>
+        </div>
+        <div class="f" id="fr" hidden><label>Your name</label><input id="rN" type="text" autocomplete="name">
+          <div id="co"><label>Your town</label><select id="rT"></select></div>
+          <div id="cx"><label>Address</label><input id="rAd" type="text" maxlength="240"
+              placeholder="House, street, area, landmark"><label>Mobile number</label><input id="rPh" type="tel"
+              maxlength="16" autocomplete="tel"></div>
+          <div id="mo" hidden><label>Municipality / panchayat name</label><input id="rO" type="text"
+              placeholder="e.g. Mangaluru City Corporation"></div>
+          <label>Email</label><input id="rE" type="email" autocomplete="email"><label>Password (min 10
+            characters)</label><input id="rP" type="password" autocomplete="new-password"><label>Confirm
+            password</label><input id="rP2" type="password" autocomplete="new-password">
+          <div id="codeBox" hidden><label id="codeLabel">Registration code</label>
+            <div class="code-row"><input id="rK" type="text" inputmode="numeric" maxlength="6"
+                autocomplete="one-time-code" placeholder="6-digit code"><button type="button" id="getCode">Get
+                code</button></div>
+          </div>
+          <div class="err" id="er"></div><button class="p" id="br" style="width:100%">Create
+            account</button>
+          <p class="switch">Already have an account? <button type="button" id="tl">Log in</button></p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="contactBox"
+    style="display:none;position:fixed;inset:0;z-index:5000;background:#0008;place-items:center;padding:16px">
+    <div class="card" style="width:min(420px,100%)">
+      <h2>Add your contact details</h2>
+      <p class="note">The municipality needs these to collect your waste.</p>
+      <label>Address</label><input id="cAd" type="text" maxlength="240"
+        placeholder="House, street, area, landmark"><label>Mobile number</label><input id="cPh" type="tel"
+        maxlength="16">
+      <div class="err" id="cErr"></div><button class="p" id="cSave">Save</button>
+    </div>
+  </div>
+
+  <div class="w" id="app" hidden>
+    <aside class="app-sidebar">
+      <div class="sidebar-brand"><img class="app-logo" src="logo.png" alt="">EcoSmart</div>
+      <div id="sidebarNavMount"></div>
+      <div class="sidebar-profile">
+        <div class="profile-info">
+          <span id="role" class="role"></span>
+          <span id="who" class="note"></span>
+        </div>
+        <button id="out" class="btn-out">Log out</button>
+      </div>
+    </aside>
+    <main class="app-main">
+      <p class="sub" id="sub"></p>
+
+      <div id="cit">
+        <div class="nav-shell">
+          <div class="nav-caption">CITIZEN WORKSPACE</div>
+          <div class="tabbar" id="ctabs">
+            <button data-t="dashboard" class="on"><i>⌂</i><span>Dashboard</span></button>
+            <button data-t="scan"><i>◎</i><span>AI Waste Scanner</span></button>
+            <button data-t="twin"><i>▤</i><span>Digital Twin</span></button>
+            <button data-t="map"><i>⌖</i><span>Smart Bin Locator</span></button>
+            <button data-t="pickup"><i>▣</i><span>Pickup Scheduling</span></button>
+
+          </div>
+        </div>
+
+        <div class="cp" id="p-dashboard">
+          <div class="dashboard-head">
+            <div>
+              <h2>Dashboard</h2>
+            </div>
+          </div>
+          <div class="dashboard-stats">
+            <div class="card dash-stat"><span>Items scanned</span><b id="dItems">0</b></div>
+            <div class="card dash-stat"><span>Waste handled</span><b id="dWaste">0 g</b></div>
+            <div class="card dash-stat"><span>Estimated CO₂ saved</span><b id="dCo2">0 g</b></div>
+            <div class="card dash-stat"><span>Recycling score</span><b id="dScore">0</b></div>
+          </div>
+          <section class="card">
+            <div class="section-heading">
+              <div>
+                <h2>Collection details</h2>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="myCollect">
+                <thead>
+                  <tr>
+                    <th>Waste item</th>
+                    <th>Status</th>
+                    <th>Collected by</th>
+                    <th>Collected date</th>
+                  </tr>
+                </thead>
+                <tbody id="myCollectRows"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card dashboard-history-card">
+            <div class="section-heading">
+              <div>
+                <h2>Scan history</h2>
+              </div>
+            </div>
+            <div id="dashRecent" class="dash-recent"><span class="note">No scans yet.</span></div>
+          </section>
+        </div>
+
+        <div class="cp" id="p-scan" hidden>
+          <section class="scan-workspace">
+            <div class="card scan-card">
+              <div class="section-heading">
+                <div><span class="eyebrow">AI WASTE IDENTIFICATION</span>
+                  <h2>Scan an item</h2>
+                </div>
+                <span class="live-status"><i></i> Ready to scan</span>
+              </div>
+              <div class="stage" id="stage">
+                <video id="cv" playsinline muted></video>
+                <span class="live-tag">● LIVE</span>
+                <div class="ph"><span class="ph-i">♻</span><b>Capture or upload waste</b><span>Keep one item clearly
+                    visible in the frame</span></div>
+                <div class="pv" id="pv"><img id="im" alt="Scanned waste item">
+                  <div class="bb" id="bb"></div>
+                </div>
+              </div>
+              <div class="row actions">
+                <button class="p" id="bCam">📷 Open camera</button>
+                <button class="p" id="bSnap" hidden>Capture photo</button>
+                <button id="bFlip" hidden>Flip camera</button>
+                <button id="bStop" hidden>Cancel</button>
+                <label class="btn" id="bUpL">↑ Upload photo<input id="up" type="file" accept="image/*" hidden></label>
+                <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+              </div>
+            </div>
+
+            <section class="card scan-twin-card">
+              <div class="section-heading">
+                <div><span class="eyebrow">WASTE LIFECYCLE</span>
+                  <h2>Digital Twin</h2>
+                </div><button class="mini" data-go="twin">View details</button>
+              </div>
+              <div class="scan-lifecycle" id="scanLifecycle">
+                <div><b id="scanSorted">0</b><span>Sorted</span></div>
+                <div><b id="scanCollected">0</b><span>Collected</span></div>
+                <div><b id="scanProcessed">0</b><span>Processed</span></div>
+                <div><b id="scanCompleted">0</b><span>Completed</span></div>
+              </div>
+            </section>
+            <div class="card res-card result-card">
+              <div class="section-heading">
+                <div><span class="eyebrow">AI ANALYSIS</span>
+                  <h2>Scan result</h2>
+                </div><span class="soft-pill">Classification & guidance</span>
+              </div>
+              <div id="res" class="result-empty"><span class="result-icon">✦</span><b>Scan result will appear
+                  here</b><span>Your classification and disposal guidance will appear after a scan.</span></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="cp" id="p-pickup" hidden>
+          <div class="card pickup-intro">
+            <h2>Schedule a waste pickup</h2>
+          </div>
+          <div class="pickup-grid">
+            <section class="card">
+              <div class="section-heading">
+                <div><span class="eyebrow">NEW REQUEST</span>
+                  <h2>Pickup details</h2>
+                </div><span class="soft-pill" id="pickupTown">Your town</span>
+              </div>
+              <label class="note" for="pkQuantity">Waste item name</label><input id="pkQuantity" type="text"
+                maxlength="120" placeholder="e.g. Battery, Plastic bottles, Old phone">
+              <label class="note" for="pkCat" style="display:block;margin-top:12px">Waste category</label><select
+                id="pkCat">
+                <option value="recyclable">Recyclable</option>
+                <option value="reusable">Reusable</option>
+                <option value="biodegradable">Biodegradable</option>
+                <option value="hazardous">Hazardous</option>
+              </select>
+              <label class="note" for="pkAddress" style="display:block;margin-top:12px">Collection address</label><input
+                id="pkAddress" type="text" maxlength="240" placeholder="House / street / area and landmark">
+              <label class="note" for="pkWhen" style="display:block;margin-top:12px">Preferred date and
+                time</label><input id="pkWhen" type="datetime-local">
+              <label class="note" for="pkNote" style="display:block;margin-top:12px">Collection notes
+                (optional)</label><input id="pkNote" type="text" maxlength="240"
+                placeholder="Access instructions or special handling">
+              <div class="err" id="pkErr"></div><button class="p" id="pkSubmit">Submit pickup request</button>
+            </section>
+            <section class="card">
+              <div class="section-heading">
+                <div><span class="eyebrow">YOUR REQUESTS</span>
+                  <h2>Pickup schedule</h2>
+                </div><button class="mini" id="pkRefresh">Refresh</button>
+              </div>
+              <div id="pickupList" class="dash-recent"><span class="note">No pickup requests yet.</span></div>
+            </section>
+          </div>
+        </div>
+
+        <div class="cp" id="p-twin" hidden>
+          <div class="card">
+            <div class="section-heading">
+              <h2>Digital Twin</h2><span class="soft-pill" id="twinTown">Your town</span>
+            </div>
+            <div class="pipe" id="pipe"></div>
+            <div class="bins" id="bins"></div>
+            <div class="section-heading" style="margin-top:22px">
+              <h2>Lifecycle records</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th>Current stage</th>
+                    <th>Scanned</th>
+                  </tr>
+                </thead>
+                <tbody id="twinRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="cp" id="p-map" hidden>
+          <div class="card top" id="mapc">
+            <span class="eyebrow">LOCAL RECYCLING DIRECTORY</span>
+            <h2>Smart bin locator</h2>
+            <input type="text" id="mq" placeholder="Search town, unit or material" style="margin-bottom:8px">
+            <div class="row" id="chips" style="margin-bottom:8px"><button data-c="all" class="on">All</button><button
+                data-c="recyclable">Recyclable</button><button data-c="reusable">Reusable</button><button
+                data-c="biodegradable">Biodegradable</button><button data-c="hazardous">Hazardous</button></div>
+            <button id="nb" class="mini" style="margin-bottom:8px">📍 Nearest unit to me</button>
+            <div class="note c-hazardous" id="mn" hidden style="margin:0 0 6px">⚠ Map tiles could not load. Check your
+              internet connection. The list below still works.</div>
+            <div id="map"></div>
+            <label style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px"><input
+                type="checkbox" id="sw" checked style="width:auto"> Show my pickup requests on the
+              map <span id="wasteSummary" class="note" style="margin-left:8px"></span></label>
+
+            <div class="note" id="mc" style="margin:10px 0 6px"></div>
+            <div id="ml" style="max-height:280px;overflow:auto"></div>
+
+          </div>
+        </div>
+
+
+
+      </div>
+
+      <div id="muni" hidden>
+        <div class="nav-shell">
+          <div class="nav-caption">MUNICIPALITY WORKSPACE</div>
+          <div class="tabbar" id="mtabs">
+            <button data-t="over" class="on"><i>⌂</i><span>Overview Dashboard</span></button>
+            <button data-t="work"><i>⇄</i><span>Waste Collection</span></button>
+            <button data-t="units"><i>⌖</i><span>Bin Management</span></button>
+            <button data-t="pickups"><i>▣</i><span>Pickup Requests</span></button>
+            <button data-t="analytics"><i>▥</i><span>Analytics</span></button>
+          </div>
+        </div>
+
+        <div class="mp" id="p-over">
+          <div class="card top">
+            <h2 id="mH">Municipality Dashboard</h2>
+            <div class="stats">
+              <div><b id="mT">0</b><span>items scanned</span></div>
+              <div><b id="mD">0%</b><span>completed</span></div>
+              <div><b id="mC">0</b><span>g CO₂ (est.)</span></div>
+              <div><b id="mWt">0</b><span>g waste</span></div>
+            </div>
+            <p class="note" id="mN" style="margin:10px 0 0"></p><button id="mR" style="margin-top:10px">⬇ Download
+              report
+              (CSV)</button>
+          </div>
+          <div class="g">
+            <div class="card">
+              <h2>Waste by category</h2>
+              <div class="tiles" id="mCat"></div>
+            </div>
+            <div class="card">
+              <h2>Pickup alerts</h2>
+              <div id="mAl"></div>
+            </div>
+          </div>
+          <div class="g over-fill">
+            <div class="card">
+              <h2>Recent pickup requests</h2>
+              <div id="mRecent"><span class="note">No pickup requests yet.</span></div>
+            </div>
+            <div class="card">
+              <h2>Today’s collections</h2>
+              <div id="mToday"><span class="note">No pickups today.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mp" id="p-pickups" hidden>
+          <div class="card">
+            <div class="section-heading">
+              <div><span class="eyebrow">CITIZEN COLLECTION REQUESTS</span>
+                <h2>Pickup requests</h2>
+              </div><button class="mini" id="printPickups">🖨 Print driver sheet</button><button class="mini"
+                id="mPickupRefresh">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Citizen</th>
+                    <th>Waste</th>
+                    <th>Waste item</th>
+                    <th>Place and address</th>
+                    <th>Citizen prefers</th>
+                    <th>Assigned worker</th>
+                    <th>Status / action</th>
+                  </tr>
+                </thead>
+                <tbody id="mPickupRows">
+                  <tr>
+                    <td colspan="7" class="note">Loading requests…</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="mp" id="p-analytics" hidden>
+          <div class="card">
+            <h2>Waste by type</h2>
+            <p class="note">Click a slice or a name to see the items.</p>
+            <div class="pie-grid">
+              <div id="pie"></div>
+              <div id="pieItems"></div>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Town overview</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Town</th>
+                    <th>Scans</th>
+                    <th>Completed</th>
+                    <th>Fullest bin</th>
+                  </tr>
+                </thead>
+                <tbody id="mTw"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="mp" id="p-work" hidden>
+          <div class="card">
+            <div class="section-heading">
+              <h2>Collection workflow</h2><button class="mini" id="printScans">🖨 Print driver sheet</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Town</th>
+                    <th>Type</th>
+                    <th>Awaiting</th>
+                    <th>Collected</th>
+                    <th>Processed</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mWf"></tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="mp" id="p-units" hidden>
+          <div class="card top">
+            <h2>Recycling units</h2>
+            <div class="g">
+              <div><label class="note">Unit name</label><input type="text" id="uN"></div>
+              <div><label class="note">Town</label><select id="uT"></select></div>
+            </div>
+            <div class="g" style="margin-top:8px">
+              <div><label class="note">Latitude</label><input type="number" step="any" id="uLa" placeholder="12.9141">
+              </div>
+              <div><label class="note">Longitude</label><input type="number" step="any" id="uLo" placeholder="74.8560">
+              </div>
+            </div>
+            <label class="note" style="display:block;margin-top:8px">Accepts (e.g. plastic, paper,
+              glass)</label><input type="text" id="uA">
+            <div class="row" id="uTy" style="margin:10px 0"><label><input type="checkbox" value="recyclable"
+                  style="width:auto"> recyclable</label><label><input type="checkbox" value="reusable"
+                  style="width:auto">
+                reusable</label><label><input type="checkbox" value="biodegradable" style="width:auto">
+                biodegradable</label><label><input type="checkbox" value="hazardous" style="width:auto">
+                hazardous</label>
+            </div>
+
+            <div class="err" id="uE"></div><button class="p" id="uB">Add unit</button>
+            <div id="uL" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const CATS = { recyclable: { bin: "Blue bin", c: "var(--cy)" }, reusable: { bin: "Yellow bin", c: "var(--pu)" }, biodegradable: { bin: "Green bin", c: "var(--gr)" }, hazardous: { bin: "Red bin", c: "var(--rd)" } };
+    const ST = ["sorted", "collected", "processed", "completed"], STN = { sorted: "Sorted", collected: "Collected", processed: "Processed", completed: "Completed" };
+    const LAST = { recyclable: "Recycled", reusable: "Reused", biodegradable: "Composted", hazardous: "Safely disposed" };
+    const stLabel = (s, c) => s === "completed" ? LAST[c] : STN[s];
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const api = async (p, b, m) => {
+      let r;
+      try { r = await fetch(p, { method: m || (b ? "POST" : "GET"), headers: { "Content-Type": "application/json" }, body: b ? JSON.stringify(b) : undefined }) }
+      catch (e) { throw new Error("Cannot reach the server. Start it with npm start and open http://localhost:3000 in your browser.") }
+      const j = await r.json().catch(() => null);
+      if (!r.ok) throw new Error((j && j.error) || (r.status === 404 || r.status === 405 ? "The server does not know this request (" + r.status + "). Open the app from the Node server at http://localhost:3000, not from Live Server or a file, and restart the server after updating server.js." : r.status === 413 ? "That photo is too large. Try a smaller one." : "Request failed (" + r.status + "). Check the server terminal for the reason."));
+      return j || {}
+    };
+    let USER = null, ROLE = "c", UN = [], UNS = "loading", MY = null, MD = null;
+
+    /* ---------- auth ---------- */
+    function setRole(r) {
+      ROLE = r; $("rC").classList.toggle("on", r === "c"); $("rM").classList.toggle("on", r === "m"); $("co").hidden = false; $("cx").hidden = r !== "c"; $("mo").hidden = r === "c"; $("codeBox").hidden = r === "c"; $("rO").hidden = r !== "m"; $("mo").querySelector("label").hidden = r !== "m";
+      $("lt").textContent = r === "c" ? "Access your personal recycling workspace." : "Municipality workspace for collection and local recycling operations."; $("el").textContent = $("er").textContent = "";
+    }
+    function tab(t) { $("ff").hidden = t !== "f"; $("ef").textContent = ""; $("fl").hidden = t !== "l"; $("fr").hidden = t !== "r"; $("tl").classList.toggle("on", t === "l"); $("tr").classList.toggle("on", t === "r"); $("el").textContent = $("er").textContent = "" }
+    $("rC").onclick = () => setRole("c"); $("rM").onclick = () => setRole("m"); $("tl").onclick = () => tab("l"); $("tr").onclick = () => tab("r");
+    // Eye button inside every password box.
+    const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>';
+    document.querySelectorAll("#auth input[type=password]").forEach(i => {
+      const box = document.createElement("div"), b = document.createElement("button");
+      box.className = "pw"; i.before(box); box.append(i, b);
+      b.type = "button"; b.innerHTML = EYE; b.setAttribute("aria-label", "Show password");
+      b.onclick = () => { const show = i.type === "password"; i.type = show ? "text" : "password"; b.classList.toggle("shown", show); b.setAttribute("aria-label", show ? "Hide password" : "Show password") };
+    });
+    $("toForgot").onclick = () => { $("fE").value = $("lE").value; tab("f") };
+    $("fBack").onclick = () => tab("l");
+    $("fGet").onclick = () => withLoading($("fGet"), "Sending...", async () => { try { $("ef").textContent = ""; await api("/api/forgot", { email: $("fE").value }); toast("If this email is registered, a code was sent to it.") } catch (e) { $("ef").textContent = e.message } });
+    $("fSave").onclick = () => withLoading($("fSave"), "Saving...", async () => {
+      try {
+        if ($("fP").value !== $("fP2").value) throw new Error("The passwords do not match.");
+        await api("/api/reset", { email: $("fE").value, code: $("fK").value, password: $("fP").value });
+        $("lE").value = $("fE").value; $("lP").value = $("fK").value = $("fP").value = $("fP2").value = ""; tab("l"); toast("Password changed. Please log in.");
+      } catch (e) { $("ef").textContent = e.message }
+    });
+    async function withLoading(btn, label, fn) {
+      if (!btn || btn.disabled) return;
+      const prev = btn.textContent; btn.disabled = true; btn.textContent = label;
+      try { return await fn(); } finally { btn.disabled = false; btn.textContent = prev; }
+    }
+    async function doLogin() { withLoading($("bl"), "Logging in...", async () => { try { enter((await api("/api/login", { email: $("lE").value, password: $("lP").value, role: ROLE })).user); $("lP").value = "" } catch (e) { $("el").textContent = e.message } }) }
+    async function doReg() {
+      if ($("rP").value !== $("rP2").value) return $("er").textContent = "Passwords do not match.";
+      withLoading($("br"), "Creating account...", async () => { try { enter((await api("/api/register", { name: $("rN").value, email: $("rE").value, password: $("rP").value, role: ROLE, town: $("rT").value, address: $("rAd").value, phone: $("rPh").value, org: $("rO").value, code: $("rK").value })).user); $("rP").value = $("rP2").value = $("rK").value = "" } catch (e) { $("er").textContent = e.message } })
+    }
+    $("getCode").onclick = () => withLoading($("getCode"), "Sending...", async () => { try { $("er").textContent = ""; await api("/api/officer-code", { name: $("rN").value, email: $("rE").value, town: $("rT").value }); toast("Code sent to " + $("rE").value.trim()) } catch (e) { $("er").textContent = e.message } });
+    document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const [bar, t] = b.dataset.go.split(" "); document.querySelector(`#${bar} [data-t="${t}"]`).click() });
+    $("bl").onclick = doLogin; $("br").onclick = doReg;
+    ["lE", "lP"].forEach(i => $(i).onkeydown = e => { if (e.key === "Enter") doLogin() });
+    ["rN", "rO", "rK", "rE", "rP", "rP2"].forEach(i => $(i).onkeydown = e => { if (e.key === "Enter") doReg() });
+    $("out").onclick = async () => { camStop(); try { await api("/api/logout", {}) } catch (e) { } USER = null; $("contactBox").style.display = "none"; $("app").hidden = true; $("auth").hidden = false; tab("l") };
+    ["cit", "muni"].forEach(id => { const n = document.querySelector("#" + id + " > .nav-shell"); if (n && $("sidebarNavMount")) $("sidebarNavMount").appendChild(n); });
+    function enter(u) {
+      askContact(u); USER = u; $("auth").hidden = true; $("app").hidden = false;
+      const navs = $("sidebarNavMount") ? $("sidebarNavMount").children : [];
+      if (navs[0]) navs[0].hidden = u.role !== "c";
+      if (navs[1]) navs[1].hidden = u.role !== "m";
+      if (navs[2]) navs[2].hidden = u.role !== "a";
+      document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+      const mainEl = document.querySelector(".app-main"); if (mainEl) mainEl.scrollTop = 0;
+      $("who").textContent = u.name + (u.town ? " · " + u.town : "");
+      $("cit").hidden = u.role !== "c"; $("muni").hidden = u.role !== "m";
+      if (u.role === "m") { $("role").textContent = "Municipality"; $("sub").textContent = "Operations workspace · " + (u.org || "Your municipality"); $("mH").textContent = "Overview · " + (u.org || "Municipality"); showTab("#mtabs", "mp", "over"); loadMuni(); loadUnits() }
+      else { $("role").textContent = "Citizen"; $("sub").textContent = ""; $("pickupTown").textContent = u.town || "Your town"; $("res").className = "result-empty"; $("res").innerHTML = '<span class="result-icon">✦</span><b>Ready for your first scan</b><span>Your AI classification and disposal guidance will appear here.</span>'; $("pv").style.display = "none"; $("stage").classList.remove("has-img", "live"); camStop(); PREV = null; showTab("#ctabs", "cp", "dashboard"); locate(); loadUnits(); loadMy() }
+    }
+    setInterval(() => { if (!USER) return; USER.role === "m" ? loadMuni() : loadMy() }, 6000);
+
+    function askContact(u) {
+      $("contactBox").style.display = u.role === "c" && !(u.address && u.phone) ? "grid" : "none";
+      $("cAd").value = u.address || ""; $("cPh").value = u.phone || "";
+      $("pkAddress").value = u.role === "c" ? u.address || "" : "";
+    }
+    $("cSave").onclick = async () => {
+      try { USER = (await api("/api/profile", { address: $("cAd").value, phone: $("cPh").value })).user; $("cErr").textContent = ""; askContact(USER) }
+      catch (e) { $("cErr").textContent = e.message }
+    };
+
+    /* ---------- citizen ---------- */
+    async function loadMy() {
+      try {
+        const nw = await api("/api/my");
+        if (PREV) { const c = nw.items.filter(x => PREV[x.id] === "sorted" && x.status !== "sorted"); if (c.length) toast("✅ Waste status updated: " + c.map(x => x.item).join(", ")) }
+        PREV = {}; nw.items.forEach(x => PREV[x.id] = x.status); MY = nw; renderMy(); loadPickupRequests()
+      } catch (e) { if (/log in/i.test(e.message)) { USER = null; $("app").hidden = true; $("auth").hidden = false } }
+    }
+    function renderCollect() {
+      const day = t => t ? new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
+      const scans = (MY?.items || []).map(x => ({ at: x.created, item: x.item, status: STN[x.status] || x.status, by: x.collector, on: x.status === "sorted" ? 0 : x.collected_at }));
+      const picks = (MY_PICKUPS || []).map(p => ({ at: p.created, item: p.quantity || "Pickup request", status: p.status === "done" ? "Collected" : p.status === "rejected" ? "Rejected" : p.status === "assigned" ? "Worker assigned" : "Pending", by: p.status === "done" ? p.assigned_worker : "", on: p.status === "done" ? p.collected_at : 0 }));
+      const rows = scans.concat(picks).sort((a, b) => b.at - a.at);
+      $("myCollectRows").innerHTML = rows.length ? rows.map(r => `<tr><td>${esc(r.item)}</td><td>${esc(r.status)}</td><td>${esc(r.by || "—")}</td><td>${day(r.on)}</td></tr>`).join("") : '<tr><td colspan="4" class="note">No waste items yet.</td></tr>';
+    }
+    function renderMy() {
+      renderCollect();
+      const d = MY, it = d.items, t = d.totals;
+      $("pipe").innerHTML = ST.map(st => { const n = it.filter(x => x.status === st).length; return `<div class="st ${n ? "on" : ""}"><b>${n}</b>${STN[st]}</div>` }).join("");
+      $("bins").innerHTML = Object.keys(CATS).map(c => { const f = Math.min(100, (d.bins[c] || 0) * 10); return `<div class="bn"><div class="l"><span class="c-${c}">${CATS[c].bin}</span><span>${f}%</span></div><div class="bar"><i style="width:${f}%;background:${f >= 90 ? "var(--rd)" : CATS[c].c}"></i></div><span class="note">${d.bins[c] || 0} sorted item(s) awaiting collection</span></div>` }).join("");
+      ["pickupTown", "twinTown"].forEach(id => { if ($(id)) $(id).textContent = d.user.town || "Your town" });
+
+      $("dItems").textContent = t.n; $("dWaste").textContent = Math.round(t.weight).toLocaleString() + " g"; $("dCo2").textContent = Math.round(t.co2).toLocaleString() + " g"; $("dScore").textContent = t.score.toLocaleString();
+      $("dashRecent").innerHTML = it.length ? it.map(x => `<div class="dash-activity"><span><b>${esc(x.item)}</b><small>${esc(x.category)} · ${stLabel(x.status, x.category)} · ${new Date(x.created).toLocaleDateString()}</small></span><span class="c-${x.category}">${esc(x.category)}</span></div>`).join("") : '<span class="note">No scans yet.</span>';
+      if ($("twinRows")) $("twinRows").innerHTML = it.length ? it.map(x => `<tr><td><b>${esc(x.item)}</b></td><td class="c-${x.category}">${esc(x.category)}</td><td>${esc(stLabel(x.status, x.category))}</td><td>${new Date(x.created).toLocaleString()}</td></tr>`).join("") : '<tr><td colspan="4" class="note">No lifecycle records yet. Scan an item to create one.</td></tr>';
+      const stages = { sorted: 0, collected: 0, processed: 0, completed: 0 }; it.forEach(x => { if (stages[x.status] !== undefined) stages[x.status]++ });
+      [["scanSorted", "sorted"], ["scanCollected", "collected"], ["scanProcessed", "processed"], ["scanCompleted", "completed"]].forEach(([id, key]) => { if ($(id)) $(id).textContent = stages[key] });
+      loadPickupRequests();
+    }
+    async function loadPickupRequests() { if (!$("pickupList") || !USER || USER.role !== "c") return; try { const d = await api("/api/pickups"); MY_PICKUPS = d.pickups || []; renderCollect(); drawWaste(); const stMap = { open: "Pending", approved: "Approved", rejected: "Rejected", assigned: "Worker assigned", in_progress: "Collection in progress", done: "Completed" }; $("pickupList").innerHTML = d.pickups.length ? d.pickups.map(x => `<div class="dash-activity"><span><b>${esc(CATS[x.category]?.bin || x.category)} pickup</b><small>${esc(x.quantity || "Waste item not specified")} · ${esc(x.address || "Address not provided")}</small><small>${new Date(x.scheduled_for).toLocaleString()} · ${esc(x.note || "No additional notes")}</small><small>Status: ${stMap[x.status] || "Pending"}</small>${x.assigned_worker && x.status !== "rejected" ? `<small><b>${x.status === "done" ? "Collected by " + esc(x.assigned_worker) + (x.collected_at ? " on " + new Date(x.collected_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true }) : "") : "Will be collected by " + esc(x.assigned_worker) + (x.collect_on ? " on " + fmtDay(x.collect_on) : "")}</b></small>` : ""}</span>${x.status === "open" ? `<button class="mini" data-cancel-pickup="${x.id}">Cancel</button>` : ""}</div>`).join("") : '<span class="note">No pickup requests scheduled.</span>' } catch (e) { $("pickupList").textContent = e.message } }
+    async function submitPickup() { const when = new Date($("pkWhen").value).getTime(); $("pkErr").textContent = ""; try { await api("/api/pickup", { category: $("pkCat").value, quantity: $("pkQuantity").value, address: $("pkAddress").value, scheduledFor: when, note: $("pkNote").value }); $("pkNote").value = ""; toast("Pickup request submitted to your municipality."); loadPickupRequests() } catch (e) { $("pkErr").textContent = e.message } }
+    /* Fill the waste category from the item name. The first matching rule wins. */
+    const NAME_RULES = [
+      ["biodegradable", /\b(pine needles?|food|leaf|leaves|vegetables?|fruits?|peels?|garden waste|grass|flowers?|egg ?shells?|coconut shells?|tea waste|coffee grounds)\b/],
+      ["hazardous", /\b(broken|batter(y|ies)|e-?waste|(mobile |old )?phones?|mobiles?|laptops?|computers?|chargers?|tv|television|bulbs?|tube ?lights?|medicines?|tablets?|syringes?|needles?|blades?|razors?|paints?|chemicals?|pesticides?|aerosols?|spray cans?)\b/],
+      ["reusable", /\b(clothes?|clothing|shirts?|sarees?|shoes?|bags? of clothes|books?|furniture|chairs?|tables?|toys?|utensils?|glass (jars?|bottles?)|jars?)\b/],
+      ["recyclable", /\b(plastics?|paper|newspapers?|cardboard|cartons?|cans?|metals?|alumini?um|steel|iron|pet bottles?|bottles?)\b/]
+    ];
+    $("pkQuantity").addEventListener("input", e => {
+      const name = e.target.value.toLowerCase(), hit = NAME_RULES.find(r => r[1].test(name));
+      $("pkCat").value = hit ? hit[0] : "recyclable";
+      $("pkErr").textContent = !hit && name.trim().length > 2 ? "Item not recognised. Please check the waste category." : "";
+    });
+    $("pkSubmit").onclick = submitPickup; $("pkRefresh").onclick = loadPickupRequests;
+    $("pickupList").onclick = async e => { const b = e.target.closest("[data-cancel-pickup]"); if (!b) return; if (!confirm("Cancel this pickup request?")) return; try { await api("/api/pickups/" + b.dataset.cancelPickup, null, "DELETE"); loadPickupRequests() } catch (x) { toast(x.message) } };
+
+    function shrink(file) { return new Promise((ok, no) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { const m = 512, k = Math.min(1, m / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = i.width * k; c.height = i.height * k; c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); c.toBlob(b => ok({ blob: b, url: URL.createObjectURL(b) }), "image/jpeg", .85) }; i.onerror = no; i.src = u }) }
+    const toB64 = b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result.split(",")[1]); f.readAsDataURL(b) });
+    let SCANBUSY = false;
+    async function scan(file) {
+      if (!file || SCANBUSY) return;
+      SCANBUSY = true; $("stage").classList.add("busy");
+      try { await scan0(file) } finally { SCANBUSY = false; $("stage").classList.remove("busy") }
+    }
+    async function scan0(file) {
+      $("res").classList.remove("result-empty"); $("res").innerHTML = '<span class="spin"></span> Analysing photo…';
+      let img; try { img = await shrink(file) } catch (e) { $("res").classList.remove("result-empty"); $("res").textContent = "Could not read that image. Please choose another photo."; return }
+      $("im").src = img.url; $("pv").style.display = "block"; $("stage").classList.add("has-img"); $("bb").style.display = "none";
+      try { const r = await api("/api/scan", { image: await toB64(img.blob), lat: POS ? POS[0] : undefined, lon: POS ? POS[1] : undefined }); show(r); loadMy(); showUnits(r.category, false) }
+      catch (e) { $("res").classList.remove("result-empty"); $("res").innerHTML = '<span class="c-hazardous">⚠ ' + esc(e.message) + '</span>' }
+    }
+    function show(r) {
+      const k = CATS[r.category], b = r.bbox || [20, 20, 60, 60], conf = Math.round((+r.confidence || 0) * 100);
+      const bb = $("bb"); bb.style.display = "block";
+      const im = $("im"), w = im.clientWidth, h = im.clientHeight, nw = im.naturalWidth, nh = im.naturalHeight, s = Math.min(w / nw, h / nh), dw = nw * s, dh = nh * s, ox = (im.offsetWidth - dw) / 2, oy = (im.offsetHeight - dh) / 2;
+      bb.style.left = ox + dw * b[0] / 100 + "px"; bb.style.top = oy + dh * b[1] / 100 + "px"; bb.style.width = dw * b[2] / 100 + "px"; bb.style.height = dh * b[3] / 100 + "px";
+      bb.style.borderColor = k.c; bb.innerHTML = `<b style="background:${k.c}">${esc(r.item)} ${conf}%</b>`;
+      $("res").classList.remove("result-empty"); $("res").innerHTML = `<div><b style="font-size:17px">${esc(r.item)}</b> <span class="tag" style="color:${k.c}">${esc(r.category)}</span></div>
+ <div class="note">Material: ${esc(r.material)} · Confidence ${conf}%</div>
+ <div class="bar" style="margin:6px 0"><i style="width:${conf}%;background:${k.c}"></i></div>
+ <div>🗑️ <b>${k.bin}</b></div><div style='margin:8px 0'><button class='p' onclick='showUnits("${r.category}",true)'>📍 Find ${esc(r.category)} units on map</button></div><div>🧼 ${esc(r.prep)}</div>
+ <ul>${(r.tips || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul><div>💡 ${esc(r.reuse)}</div>`;
+    }
+    $("cam").onchange = e => { scan(e.target.files[0]); e.target.value = "" };
+    $("up").onchange = e => { scan(e.target.files[0]); e.target.value = "" };
+
+    /* ---------- units + map (Leaflet + OpenStreetMap, Dakshina Kannada only) ---------- */
+    async function loadUnits() {
+      UNS = "loading"; if (!(USER && USER.role === "m")) mapR(false);
+      try { UN = (await api("/api/units")).units.map(u => ({ id: u.id, n: u.name, town: u.town, lat: Number(u.lat), lon: Number(u.lon), t: u.types, a: u.accepts })).filter(u => isFinite(u.lat) && isFinite(u.lon)); UNS = "ok" } catch (e) { UN = []; UNS = "error" }
+      if (USER && USER.role === "m") renderUnitList(); else mapR(!mapShown)
+    }
+    const DK = [[12.45, 74.7], [13.3, 75.75]], COL = { recyclable: "#0891b2", reusable: "#a21caf", biodegradable: "#059669", hazardous: "#dc2626" };
+    let map = null, unitLayer = null, wasteLayer = null, youMarker = null, mk = {}, mf = { cat: 'all', q: '', sel: -1, pos: null }, POS = null, PREV = null, MY_PICKUPS = [];
+    const gm = u => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(u);
+    function km(a, b, c, d) { const r = x => x * Math.PI / 180, h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)) }
+    function initMap() {
+      if (map) { setTimeout(() => map.invalidateSize(), 60); return }
+      if (typeof L === "undefined") { $("map").innerHTML = '<div class="note" style="padding:20px">The map needs an internet connection. Please check your connection and reload the page.</div>'; return }
+      map = L.map("map", { maxBounds: [[12.2, 74.4], [13.5, 76.0]], maxBoundsViscosity: 1, minZoom: 8 }).fitBounds(DK);
+      const tl = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+      tl.on("tileerror", () => { $("mn").hidden = false }); tl.on("tileload", () => { $("mn").hidden = true });
+      unitLayer = L.layerGroup().addTo(map); wasteLayer = L.layerGroup().addTo(map);
+      setTimeout(() => map.invalidateSize(), 120);
+    }
+    function locate() { if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { POS = [p.coords.latitude, p.coords.longitude] }, () => { }, { timeout: 8000, maximumAge: 600000 }) }
+    function flt() { const q = mf.q.toLowerCase(); const a = UN.map((u, i) => ({ u, i, d: mf.pos ? km(mf.pos[0], mf.pos[1], u.lat, u.lon) : null })).filter(x => (mf.cat === 'all' || x.u.t.includes(mf.cat)) && (!q || (x.u.n + ' ' + x.u.town + ' ' + x.u.a + ' ' + x.u.t.join(' ')).toLowerCase().includes(q))); if (mf.pos) a.sort((x, y) => x.d - y.d); return a }
+    function renderList(f) {
+      if (UNS !== "ok") {
+        $('ml').innerHTML = UNS === "loading" ? '<div class="note">Loading places…</div>' : '<div class="note c-hazardous">⚠ Could not load places. <button class="mini" id="retryU">Retry</button></div>';
+        $('mc').textContent = ""; return
+      }
+      f = f || flt();
+      if (!UN.length) { $('ml').innerHTML = '<div class="note">No recycling units have been added yet. Municipality officers can add them from the Units tab.</div>'; $('mc').textContent = "0 units"; return }
+      $('ml').innerHTML = f.length ? f.map(x => `<div class='ur ${x.i === mf.sel ? 'sel' : ''}' data-i='${x.i}'><b>${esc(x.u.n)}</b> <span class='note'>· ${esc(x.u.town)}${x.d != null ? ' · ' + x.d.toFixed(1) + ' km away' : ''}</span><div class='note'>Accepts: ${esc(x.u.a) || '—'}</div><div>${x.u.t.map(t => `<span class='tag c-${t}' style='border-color:currentColor'>${t}</span>`).join('')}<a href='${gm(x.u.n + ' ' + x.u.town + ' Karnataka')}' target='_blank' rel='noopener' style='color:var(--cy);font-size:13px'>Directions ↗</a></div></div>`).join('') : `<div class='note'>${UN.length ? 'No matching units.' : 'No recycling units have been added yet by the municipality.'} <a href='${gm('recycling centre near ' + (mf.q || 'Mangaluru') + ' Karnataka')}' target='_blank' rel='noopener' style='color:var(--cy)'>Search Google Maps ↗</a></div>`;
+      $('mc').textContent = f.length + (f.length === 1 ? ' unit' : ' units') + (mf.cat === 'all' ? '' : ' accepting ' + mf.cat + ' waste') + (mf.q ? ' matching “' + mf.q + '”' : '');
+      document.querySelectorAll('#chips button').forEach(b => b.classList.toggle('on', b.dataset.c === mf.cat));
+    }
+    function mapR(fit) {
+      const f = flt();
+      if (map) {
+        unitLayer.clearLayers(); mk = {};
+        f.forEach(x => {
+          const m = L.circleMarker([x.u.lat, x.u.lon], { radius: x.i === mf.sel ? 12 : 8, color: "#fff", weight: 2, fillColor: COL[mf.cat !== 'all' ? mf.cat : x.u.t[0]], fillOpacity: .95 }).addTo(unitLayer);
+          m.bindPopup(`<b>${esc(x.u.n)}</b><br>${esc(x.u.town)}<br>Accepts: ${esc(x.u.a) || '—'}<br><a href='${gm(x.u.n + ' ' + x.u.town + ' Karnataka')}' target='_blank' rel='noopener'>Directions ↗</a>`);
+          m.on("click", () => { mf.sel = x.i; }); mk[x.i] = m
+        });
+        if (youMarker) { map.removeLayer(youMarker); youMarker = null }
+        if (mf.pos) youMarker = L.marker(mf.pos, { icon: L.divIcon({ className: "", html: "<div class='you'>You</div>", iconSize: [40, 22], iconAnchor: [20, 11] }) }).addTo(map);
+        if (fit) { if (f.length) { const b = L.latLngBounds(f.map(x => [x.u.lat, x.u.lon])); if (mf.pos) b.extend(mf.pos); map.fitBounds(b.pad(.3), { maxZoom: 13 }) } else map.fitBounds(DK) }
+      }
+      if (map && unitLayer) {
+        const showPickups = $("sw") && $("sw").checked;
+        if (showPickups && map.hasLayer(unitLayer)) map.removeLayer(unitLayer);
+        if (!showPickups && !map.hasLayer(unitLayer)) map.addLayer(unitLayer);
+      }
+      renderList(f.filter(x => !/\(demo\)/i.test(x.u.n)));
+    }
+    const PICKUP_STATUS = { open: ["🕒", "Pending"], approved: ["📋", "Approved"], assigned: ["🚛", "Driver assigned"], in_progress: ["🚛", "Collection in progress"], done: ["♻️", "Collected"], rejected: ["❌", "Rejected"] };
+    const TOWN_POINTS = { Mangaluru: [12.9141, 74.856], Surathkal: [13.012, 74.794], Mulki: [13.092, 74.789], Moodbidri: [13.065, 74.995], Bantwal: [12.89, 75.03], Puttur: [12.76, 75.2], Belthangady: [13.0, 75.3], Sullia: [12.557, 75.39], Ullal: [12.805, 74.86], Uppinangady: [12.84, 75.25], Kadaba: [12.77, 75.3], Subramanya: [12.666, 75.61] };
+    function drawWaste(focus) {
+      if (!map || !wasteLayer) return;
+      wasteLayer.clearLayers();
+      if (!$('sw').checked) return;
+      const pts = [];
+      MY_PICKUPS.forEach((p, idx) => {
+        const base = TOWN_POINTS[p.town] || TOWN_POINTS[USER?.town] || [12.9141, 74.856];
+        // Pickup requests currently store a town and address, not street GPS coordinates.
+        // Offset repeated markers slightly so they remain individually selectable.
+        const lat = Number(p.lat) || base[0] + (idx % 5) * 0.00045;
+        const lon = Number(p.lon) || base[1] + (idx % 5) * 0.00045;
+        pts.push([lat, lon]);
+        const [symbol, label] = PICKUP_STATUS[p.status] || ["🕒", "Pending"];
+        const icon = L.divIcon({ className: "", html: `<div style="width:34px;height:34px;border-radius:50%;background:${p.status === 'done' ? '#16a34a' : p.status === 'rejected' ? '#dc2626' : p.status === 'open' ? '#f59e0b' : '#2563eb'};border:2px solid white;box-shadow:0 2px 7px #0005;display:grid;place-items:center;font-size:19px">${symbol}</div>`, iconSize: [34, 34], iconAnchor: [17, 17] });
+        const marker = L.marker([lat, lon], { icon, zIndexOffset: 1200 }).addTo(wasteLayer);
+        marker.bindPopup(`<b>${esc(label)}</b><br>Waste item: ${esc(p.quantity || 'Not specified')}<br>Category: ${esc(p.category)}<br>Collection address: ${esc(p.address || '—')}<br>Town: ${esc(p.town || USER?.town || '—')}<br>Scheduled: ${p.scheduled_for ? new Date(p.scheduled_for).toLocaleString() : '—'}<br>Assigned worker: ${esc(p.assigned_worker || 'Not assigned')}<br>Collection date: ${p.collect_on ? fmtDay(p.collect_on) : '—'}<br>Status: ${esc(label)}<br><small>Marker is town-level approximate until exact GPS is provided.</small>`);
+      });
+      if ($("wasteSummary")) {
+        const counts = { open: 0, approved: 0, assigned: 0, in_progress: 0, done: 0, rejected: 0 };
+        MY_PICKUPS.forEach(p => { if (counts[p.status] !== undefined) counts[p.status]++; });
+        $('wasteSummary').textContent = `${MY_PICKUPS.length} pickup request(s) · ${counts.open} pending · ${counts.done} collected`;
+      }
+      if (focus && pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 14 });
+    }
+    async function refreshPickupMap() {
+      if (!USER || USER.role !== 'c') return;
+      try { const d = await api('/api/pickups'); MY_PICKUPS = d.pickups || []; drawWaste(); }
+      catch (e) { /* pickup list shows the request error separately */ }
+    }
+    function toast(t) { let e = $("toast"); if (!e) { e = document.createElement("div"); e.id = "toast"; document.body.appendChild(e) } e.textContent = t; e.hidden = false; clearTimeout(e._t); e._t = setTimeout(() => e.hidden = true, 7000) }
+    function pick(i) { mf.sel = i; mapR(); if (map) { map.setView([UN[i].lat, UN[i].lon], Math.max(map.getZoom(), 13)); mk[i] && mk[i].openPopup() } }
+    function showUnits(cat, scroll) { mf.cat = cat; mf.q = ''; mf.sel = -1; $('mq').value = ''; mapR(true); if (scroll) { showTab('#ctabs', 'cp', 'map'); $('mapc').scrollIntoView({ behavior: 'smooth', block: 'start' }) } }
+    $('ml').onclick = e => { if (e.target.id === 'retryU') { loadUnits(); return } if (e.target.closest('a')) return; const r = e.target.closest('.ur'); if (r) pick(+r.dataset.i) };
+    $('mq').oninput = e => { mf.q = e.target.value.trim(); mf.sel = -1; mapR(true) };
+    $('chips').onclick = e => { const c = e.target.dataset.c; if (c) { mf.cat = c; mf.sel = -1; mapR(true) } };
+    $('sw').onchange = () => { mapR(false); drawWaste(true); };
+
+    /* ---------- municipality ---------- */
+    async function loadMuni() { try { MD = await api("/api/muni"); MS = (await api("/api/muni/scans")).scans; renderMuni(MD); await loadMuniPickups() } catch (e) { toast(e.message) } }
+    const fmtDay = d => new Date(d + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    let DRAFT = {}, LASTROWS = "";
+    function renderOverCards(rows) {
+      const label = { open: "Pending", approved: "Approved", rejected: "Rejected", assigned: "Assigned", in_progress: "In progress", done: "Collected" };
+      const line = (title, detail, chip) => `<button type="button" class="over-row"><span><b>${esc(title)}</b><small>${esc(detail)}</small></span><em class="status-chip">${esc(chip)}</em></button>`;
+      const recent = [...rows].sort((a, b) => b.id - a.id).slice(0, 5);
+      $("mRecent").innerHTML = recent.length ? recent.map(p => line(p.citizen_name, `${p.quantity || "Waste"} · ${p.address || p.town}`, label[p.status] || p.status)).join("") : '<span class="note">No pickup requests yet.</span>';
+      const today = new Date().toLocaleDateString("en-CA"), due = rows.filter(p => p.collect_on === today && p.status !== "rejected");
+      $("mToday").innerHTML = due.length ? due.map(p => line(p.assigned_worker || "No worker", `${p.quantity || "Waste"} · ${p.address || p.town}`, label[p.status] || p.status)).join("") : '<span class="note">No pickups today.</span>';
+      document.querySelectorAll(".over-row").forEach(b => b.onclick = () => document.querySelector('#mtabs [data-t="pickups"]').click());
+    }
+    async function loadMuniPickups() {
+      try {
+        const rows = (await api("/api/muni/pickups")).pickups || [];
+        renderOverCards(rows);
+        const stMap = { open: "Pending", approved: "Approved", rejected: "Rejected", assigned: "Assigned", in_progress: "In progress", done: "Collected" };
+        const html = rows.length ? rows.map(p => {
+          const d = DRAFT[p.id] || {}, today = new Date().toLocaleDateString("en-CA"), btn = (next, label) => `<button class="mini" data-pickup-action="${p.id}" data-next="${next}">${label}</button>`;
+          const closed = ["done", "rejected"].includes(p.status);
+          const assign = closed || p.status === "in_progress" ? esc(p.assigned_worker || "—") + (p.collect_on ? `<small class="table-sub">${fmtDay(p.collect_on)}</small>` : "")
+            : `<input type="text" data-f="worker" data-id="${p.id}" placeholder="Worker name" maxlength="100" value="${esc(d.worker ?? p.assigned_worker ?? "")}"><input type="date" data-f="date" data-id="${p.id}" min="${today}" value="${esc(d.date ?? p.collect_on ?? "")}">`;
+          const acts = closed ? "" : p.status === "open" ? btn("assigned", "Assign") + btn("rejected", "Reject") : p.status === "approved" ? btn("assigned", "Assign")
+            : p.status === "assigned" ? btn("assigned", "Update") + btn("in_progress", "Start collection") : btn("done", "Mark collected");
+          return `<tr><td><b>${esc(p.citizen_name)}</b><small class="table-sub">${esc(p.citizen_email)}</small><small class="table-sub">${esc(p.citizen_phone || "No phone")}</small></td><td class="c-${p.category}">${esc(p.category)}</td><td>${esc(p.quantity || "—")}</td><td><b>${esc(p.town)}</b><small class="table-sub">${esc(p.address || "—")}</small>${p.note ? `<small class="table-sub">Note: ${esc(p.note)}</small>` : ""}</td><td>${p.scheduled_for ? new Date(p.scheduled_for).toLocaleString() : "—"}</td><td>${assign}</td><td><span class="status-chip">${stMap[p.status] || esc(p.status)}</span>${acts}</td></tr>`
+        }).join("") : '<tr><td colspan="7" class="note">No citizen pickup requests yet.</td></tr>';
+        // Do not redraw while the officer is typing, or when nothing changed.
+        if (html === LASTROWS || $("mPickupRows").contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+        $("mPickupRows").innerHTML = LASTROWS = html;
+      } catch (e) { LASTROWS = ""; $("mPickupRows").innerHTML = `<tr><td colspan="7" class="note">${esc(e.message)}</td></tr>` }
+    }
+    $("mPickupRefresh").onclick = loadMuniPickups;
+    $("mPickupRows").oninput = e => { const { f, id } = e.target.dataset; if (f) (DRAFT[id] = DRAFT[id] || {})[f] = e.target.value };
+    $("mPickupRows").onclick = async e => {
+      const b = e.target.closest("[data-pickup-action]"); if (!b) return;
+      const id = b.dataset.pickupAction, val = f => $("mPickupRows").querySelector(`[data-f="${f}"][data-id="${id}"]`)?.value || "";
+      try { const r = await api("/api/muni/pickups/" + id, { status: b.dataset.next, worker: val("worker"), date: val("date") }); delete DRAFT[id]; LASTROWS = ""; await loadMuni(); toast(b.dataset.next !== "done" ? "Pickup request updated." : r.emailed ? "Marked collected. Email sent to the user." : "Marked collected, but no email was sent. Check the email settings.") }
+      catch (x) { toast(x.message) }
+    };
+    let MS = [];
+    function peopleRow(g) {
+      const list = MS.filter(x => x.town === g.town && x.category === g.category);
+      return list.length ? `<tr><td colspan="6">${list.map(x => `<div class="note"><b>${esc(x.name)}</b> · ${esc(x.phone || "No phone")} · ${esc(x.address || "Address not added yet")} · ${esc(x.item)} (${STN[x.status]})</div>`).join("")}</td></tr>` : "";
+    }
+    function printSheet(title, rows) {
+      if (!rows.length) return toast("Nothing to print.");
+      $("printArea").innerHTML = `<h2><img class="app-logo" src="logo.png" alt="">EcoSmart · ${title}</h2><p>Printed on ${new Date().toLocaleDateString("en-IN")}</p><table><tr><th>Name</th><th>Phone</th><th>Address</th><th>Waste item</th><th>Type</th><th>Collected ✓</th></tr>${rows.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join("")}<td></td></tr>`).join("")}</table>`;
+      window.print();
+    }
+    $("printScans").onclick = () => printSheet("Waste collection sheet", MS.filter(x => x.status === "sorted").map(x => [x.name, x.phone, x.address ? x.address + ", " + x.town : x.town, x.item, x.category]));
+    $("printPickups").onclick = async () => {
+      try { const d = await api("/api/muni/pickups"); printSheet("Pickup sheet (assigned)", d.pickups.filter(p => p.status === "assigned").map(p => [p.citizen_name, p.citizen_phone, p.address + ", " + p.town, p.quantity, p.category])) }
+      catch (e) { toast(e.message) }
+    };
+
+    const DRV = {};
+    $("mWf").oninput = e => { if (e.target.dataset.k) DRV[e.target.dataset.k] = e.target.value };
+    const PIE = { recyclable: "#2f86c9", reusable: "#e0a526", biodegradable: "#4a9e5c", hazardous: "#d9534f" };
+    let SLICE = "";
+    function renderPie() {
+      const items = MD?.items || [], names = Object.keys(PIE), count = c => items.filter(i => i.category === c).reduce((a, i) => a + i.n, 0);
+      const total = names.reduce((a, c) => a + count(c), 0);
+      const cx = 260, cy = 140, rx = 140, ry = 82, D = 34;
+      const pt = (f, dy = 0) => (cx + rx * Math.sin(2 * Math.PI * f)).toFixed(2) + " " + (cy - ry * Math.cos(2 * Math.PI * f) + dy).toFixed(2);
+      const dark = h => "#" + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * .68).toString(16).padStart(2, "0")).join("");
+      let at = 0, sides = "", tops = "";
+      const labels = [];
+      names.filter(count).forEach(c => {
+        const from = at, share = count(c) / total; at += share;
+        const to = at, big = share > .5 ? 1 : 0, mid = (from + to) / 2;
+        const attr = `data-c="${c}" style="cursor:pointer" opacity="${SLICE && SLICE !== c ? .45 : 1}"`;
+        const lo = Math.max(from, .25), hi = Math.min(to, .75);
+        if (hi > lo) sides += `<path ${attr} fill="${dark(PIE[c])}" d="M${pt(lo)} A${rx} ${ry} 0 0 1 ${pt(hi)} L${pt(hi, D)} A${rx} ${ry} 0 0 0 ${pt(lo, D)} Z"/>`;
+        tops += share === 1 ? `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${PIE[c]}" ${attr}/>` : `<path ${attr} fill="${PIE[c]}" d="M${cx} ${cy} L${pt(from)} A${rx} ${ry} 0 ${big} 1 ${pt(to)} Z"/>`;
+        const sin = Math.sin(2 * Math.PI * mid), cos = Math.cos(2 * Math.PI * mid);
+        labels.push({ c, right: sin >= 0, x: cx + (rx + 24) * sin, y: cy - (ry + 24) * cos + (cos < 0 ? D : 0), pct: (share * 100).toFixed(2) + "%" });
+      });
+      // Keep labels on the same side from overlapping.
+      [true, false].forEach(side => { let last = -99; labels.filter(l => l.right === side).sort((a, b) => a.y - b.y).forEach(l => { l.y = Math.max(l.y, last + 36); last = l.y }) });
+      const text = labels.map(l => `<text x="${l.x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.right ? "start" : "end"}" data-c="${l.c}" style="cursor:pointer;font-size:14px;font-weight:700" fill="currentColor"><tspan style="text-transform:capitalize">${l.c[0].toUpperCase() + l.c.slice(1)}</tspan><tspan x="${l.x.toFixed(1)}" dy="16">${l.pct}</tspan></text>`).join("");
+      const empty = `<ellipse cx="${cx}" cy="${cy + D}" rx="${rx}" ry="${ry}" fill="#b9c3bc"/><rect x="${cx - rx}" y="${cy}" width="${2 * rx}" height="${D}" fill="#b9c3bc"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#dfe6e1"/>`;
+      const svg = `<svg viewBox="0 0 520 300" role="img" aria-label="Waste by type">${total ? sides + tops + text : empty}</svg>`;
+      const html = svg + (total ? `<div>${names.map(c => `<button class="mini" data-c="${c}"><span style="color:${PIE[c]}">●</span> ${c}: ${count(c)}</button> `).join("")}</div>` : '<div class="note">No waste recorded yet.</div>');
+      if ($("pie").dataset.html !== html) $("pie").innerHTML = $("pie").dataset.html = html;
+      const list = items.filter(i => i.category === SLICE);
+      $("pieItems").innerHTML = !SLICE ? (total ? '<p class="note">Click a slice to see its items here.</p>' : "") : `<h3 style="text-transform:capitalize">${SLICE} items</h3>` + (list.length ? `<div class="table-wrap"><table><thead><tr><th>Item</th><th>Count</th></tr></thead><tbody>${list.map(i => `<tr><td>${esc(i.item || "Unnamed")}</td><td>${i.n}</td></tr>`).join("")}</tbody></table></div>` : '<p class="note">No items.</p>');
+    }
+    $("pie").onclick = e => { const el = e.target.closest("[data-c]"); if (el) { SLICE = el.dataset.c; renderPie() } };
+    function renderMuni(d) {
+      renderPie();
+      const rows = d.rows, T = d.totals, cats = Object.keys(CATS), sum = f => rows.filter(f).reduce((a, r) => a + r.n, 0), tot = sum(() => true), done = sum(r => r.status === "completed");
+      $("mT").textContent = T.n; $("mD").textContent = (tot ? Math.round(100 * done / tot) : 0) + "%"; $("mC").textContent = Math.round(T.co2); $("mWt").textContent = Math.round(T.weight);
+      $("mN").textContent = "Combined scans from " + T.users + " registered citizen" + (T.users === 1 ? "" : "s") + ".";
+      $("mCat").innerHTML = cats.map(c => `<div class="tile"><b>${sum(r => r.category === c)}</b><span class="c-${c}">${c}</span></div>`).join("");
+      const G = {}; rows.forEach(r => { const k = r.town + "|" + r.category; G[k] = G[k] || { town: r.town, category: r.category, sorted: 0, collected: 0, processed: 0, completed: 0 }; G[k][r.status] = r.n });
+      (d.pickups || []).forEach(p => { const k = p.town + "|" + p.category; G[k] = G[k] || { town: p.town, category: p.category, sorted: 0, collected: 0, processed: 0, completed: 0 } });
+      const gs = Object.values(G), open = gs.filter(g => g.sorted + g.collected + g.processed > 0 && (!USER.town || g.town === USER.town)).sort((a, b) => b.sorted - a.sorted);
+      const PQ = k => (d.pickups || []).find(p => p.town === k.town && p.category === k.category);
+      const al2 = gs.filter(g => g.sorted * 10 >= 70 || PQ(g));
+      $("mAl").innerHTML = al2.length ? al2.map(g => { const q = PQ(g); return `<div style="margin-bottom:6px"><span class="c-${g.category}">${CATS[g.category].bin}</span> · ${esc(g.town)} · ${Math.min(100, g.sorted * 10)}% <span class="alert">${g.sorted * 10 >= 90 ? "🚨 Urgent" : "🚛 Pickup due"}</span>${q ? ` <span class="tag" style="color:var(--ye)">📣 ${q.n} request${q.n > 1 ? "s" : ""}</span>` : ""}</div>` }).join("") : '<span class="note">✅ No bins above 70%.</span>';
+      if (!(document.activeElement?.classList.contains("drv"))) $("mWf").innerHTML = open.length ? open.map(g => { const a = (act, n, l) => n > 0 ? `<button class="mini" data-a="${act}" data-t="${esc(g.town)}" data-c="${g.category}">${l}</button>` : ""; return `<tr><td>${esc(g.town)}</td><td class="c-${g.category}">${g.category}</td><td>${g.sorted} (${Math.min(100, g.sorted * 10)}%)</td><td>${g.collected}</td><td>${g.processed}</td><td>${g.sorted > 0 ? `<input type="text" class="drv" maxlength="100" placeholder="Driver name" data-k="${esc(g.town)}|${g.category}" value="${esc(DRV[g.town + "|" + g.category] || "")}">` : ""}${a("collect", g.sorted, "Collect")}${a("process", g.collected, "Processed")}${a("complete", g.processed, LAST[g.category])}</td></tr>${peopleRow(g)}` }).join("") : '<tr><td colspan="6" class="note">No open items. New scans will appear here.</td></tr>';
+      const TW = {}; gs.forEach(g => { const t = TW[g.town] = TW[g.town] || { n: 0, d: 0, b: 0 }; const n = g.sorted + g.collected + g.processed + g.completed; t.n += n; t.d += g.completed; t.b = Math.max(t.b, Math.min(100, g.sorted * 10)) });
+      const tk = Object.keys(TW).filter(k => TW[k].n > 0);
+      $("mTw").innerHTML = tk.length ? tk.sort().map(k => { const t = TW[k]; return `<tr><td>${esc(k)}</td><td>${t.n}</td><td>${Math.round(100 * t.d / t.n)}%</td><td style="color:${t.b >= 90 ? 'var(--rd)' : t.b >= 70 ? 'var(--ye)' : 'var(--gr)'}">${t.b}%</td></tr>` }).join("") : '<tr><td colspan="4" class="note">No scans yet.</td></tr>';
+    }
+    $("mWf").onclick = async e => { const b = e.target.closest("button"); if (!b) return; const key = b.dataset.t + "|" + b.dataset.c, driver = (DRV[key] || "").trim(); if (b.dataset.a === "collect" && !driver) return toast("Type the driver name first."); try { b.disabled = true; const r = await api("/api/muni/advance", { town: b.dataset.t, category: b.dataset.c, action: b.dataset.a, driver }); delete DRV[key]; b.blur(); if (b.dataset.a === "collect" && r.people) toast(`Marked collected. Email sent to ${r.emailed} of ${r.people} user(s).`); loadMuni() } catch (x) { alert(x.message) } };
+    function renderUnitList() { $("uL").innerHTML = UN.length ? UN.map(u => `<div class="ur" style="cursor:default;display:flex;justify-content:space-between;gap:8px"><span><b>${esc(u.n)}</b> · ${esc(u.town)}<div class="note">${u.t.join(", ")} · ${esc(u.a)}</div></span><button class="mini" data-d="${u.id}">Delete</button></div>`).join("") : '<span class="note">No units yet. Add your first one above.</span>' }
+    $("uL").onclick = async e => { const id = e.target.dataset.d; if (!id || !confirm("Delete this unit?")) return; try { await api("/api/units/" + id, null, "DELETE"); loadUnits() } catch (x) { $("uE").textContent = x.message } };
+    $("uB").onclick = async () => {
+      $("uE").textContent = "";
+      try {
+        await api("/api/units", { name: $("uN").value, town: $("uT").value, lat: $("uLa").value, lon: $("uLo").value, accepts: $("uA").value, types: [...document.querySelectorAll("#uTy input:checked")].map(i => i.value) });
+        ["uN", "uLa", "uLo", "uA"].forEach(i => $(i).value = ""); document.querySelectorAll("#uTy input").forEach(i => i.checked = false); loadUnits()
+      }
+      catch (e) { $("uE").textContent = e.message }
+    };
+
+    /* ---------- charts, pickup, nearest and reports ---------- */
+    $("bins").onclick = async e => { const c = e.target.dataset.pk; if (!c) return; try { await api("/api/pickup", { category: c }); loadMy() } catch (x) { alert(x.message) } };
+    $("nb").onclick = () => {
+      if (!navigator.geolocation) return alert("Location is not supported in this browser.");
+      $("mc").textContent = "Finding your location…";
+      navigator.geolocation.getCurrentPosition(p => { mf.pos = [p.coords.latitude, p.coords.longitude]; mf.sel = -1; mapR(true); const f = flt(); if (f.length) pick(f[0].i) }, err => { $("mc").textContent = err && err.code === 1 ? "Location is blocked. Allow location for this site in your browser settings, then try again." : "Could not detect your location. Check GPS or try again." }, { timeout: 10000 });
+    };
+    $("mR").onclick = () => {
+      if (!MD) return; const T = MD.totals, rows = [["EcoSmart - Municipality Report"], ["Generated", new Date().toLocaleString()], [], ["Total scans", T.n], ["Citizens contributing", T.users], ["CO2 saved (est. g)", Math.round(T.co2)], ["Waste handled (g)", Math.round(T.weight)], [], ["Town", "Category", "Sorted", "Collected", "Processed", "Completed"]];
+      const G = {}; MD.rows.forEach(r => { const k = r.town + "|" + r.category; G[k] = G[k] || { t: r.town, c: r.category, sorted: 0, collected: 0, processed: 0, completed: 0 }; G[k][r.status] = r.n });
+      Object.values(G).forEach(g => rows.push([g.t, g.c, g.sorted, g.collected, g.processed, g.completed]));
+      rows.push([], ["Open pickup requests"], ["Town", "Category", "Requests"]); (MD.pickups || []).forEach(p => rows.push([p.town, p.category, p.n]));
+      const csv = rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(",")).join("\n");
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "municipality-report.csv"; a.click();
+    };
+
+    /* ---------- tabs ---------- */
+    let mapShown = false;
+    function showTab(bar, cls, t) {
+      if (t !== "scan") camStop();
+      document.querySelectorAll(bar + " button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+      document.querySelectorAll("." + cls).forEach(p => p.hidden = p.id !== "p-" + t);
+      if (t === "map") requestAnimationFrame(() => { initMap(); if (map) { map.invalidateSize(); const first = !mapShown; mapShown = true; mapR(first); drawWaste(first) } });
+      if (t === "pickup") loadPickupRequests();
+      if (t === "pickups") loadMuniPickups();
+      if (t === "analytics") loadMuni();
+    }
+    $("ctabs").onclick = e => { const t = e.target.closest("button")?.dataset.t; if (t) showTab("#ctabs", "cp", t) };
+    document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => showTab("#ctabs", "cp", b.dataset.go)));
+    $("mtabs").onclick = e => { const t = e.target.closest("button")?.dataset.t; if (t) showTab("#mtabs", "mp", t) };
+
+
+    /* ---------- live camera (Take photo) ---------- */
+    let camStream = null, camFacing = "environment";
+    function camUI(live) {
+      ["bSnap", "bFlip", "bStop"].forEach(i => $(i).hidden = !live);
+      $("bCam").hidden = live; $("bUpL").hidden = live;
+    }
+    function camStop() {
+      if (camStream) camStream.getTracks().forEach(t => t.stop());
+      camStream = null; $("cv").srcObject = null; $("stage").classList.remove("live"); camUI(false);
+    }
+    async function camStart() {
+      // No live camera API (old browser or plain http): use the phone's own camera app instead.
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("cam").click(); return }
+      camStop();
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing }, width: { ideal: 1280 } }, audio: false });
+        const v = $("cv"); v.srcObject = camStream; await v.play();
+        $("pv").style.display = "none"; $("stage").classList.remove("has-img"); $("stage").classList.add("live"); camUI(true);
+        $("res").textContent = "Point the camera at one item, then press Capture.";
+      } catch (e) {
+        camStop();
+        const msg = e && e.name === "NotAllowedError" ? "Camera permission was blocked. Allow it in your browser, or use Upload."
+          : e && e.name === "NotFoundError" ? "No camera found on this device. Use Upload instead."
+            : "Could not start the camera. Use Upload instead.";
+        $("res").innerHTML = '<span class="c-hazardous">⚠ ' + msg + '</span>';
+      }
+    }
+    function camSnap() {
+      const v = $("cv"); if (!v.videoWidth) return;
+      const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+      c.toBlob(b => { camStop(); if (b) scan(new File([b], "camera.jpg", { type: "image/jpeg" })) }, "image/jpeg", .92);
+    }
+    $("bCam").onclick = camStart; $("bSnap").onclick = camSnap; $("bStop").onclick = () => { camStop(); $("res").textContent = "Take a photo of any waste item to begin." };
+    $("bFlip").onclick = () => { camFacing = camFacing === "environment" ? "user" : "environment"; camStart() };
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && camStream) $("bStop").click() });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) camStop() });
+
+
+    /* ---------- fixed light appearance ---------- */
+    document.documentElement.dataset.theme = "light";
+    try { localStorage.setItem("theme", "light"); } catch (e) { }
+
+    /* ---------- start ---------- */
+    (async () => {
+      try { const c = await api("/api/config"); const o = c.towns.map(t => `<option>${t}</option>`).join("");["rT", "uT"].forEach(i => $(i).innerHTML = o) } catch (e) { }
+      try { enter((await api("/api/me")).user) } catch (e) { }
+    })();
+  </script>
+  <div id="printArea"></div>
+</body>
+
+</html>
