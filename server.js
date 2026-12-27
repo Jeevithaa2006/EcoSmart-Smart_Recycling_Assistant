@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import "dotenv/config";
 import express from "express";
-import nodemailer from "nodemailer";
+
 import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { GoogleGenAI } from "@google/genai";
