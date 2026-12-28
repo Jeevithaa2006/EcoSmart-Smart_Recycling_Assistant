@@ -135,6 +135,17 @@ const mailer = process.env.MAIL_USER && process.env.MAIL_PASS
       connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 8000,
     })
   : null;
+if (process.env.BREVO_API_KEY && mailer) {
+  mailer.sendMail = async ({ to, subject, text }) => {
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: { "api-key": process.env.BREVO_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ sender: { name: "EcoSmart", email: process.env.MAIL_USER }, to: [{ email: to }], subject, textContent: text }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!r.ok) throw new Error("Brevo " + r.status + ": " + (await r.text()));
+  };
+}
 async function mailCollected(user, items) {
   if (!mailer) return false;
   const now = new Date(), tz = { timeZone: "Asia/Kolkata" };
