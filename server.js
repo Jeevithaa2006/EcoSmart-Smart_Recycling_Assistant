@@ -1,7 +1,7 @@
-import { fileURLToPath } from "node:url";
+
 import "dotenv/config";
 import express from "express";
-import nodemailer from "nodemailer";
+
 import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { GoogleGenAI } from "@google/genai";
@@ -131,29 +131,47 @@ function fix(j) {
 const mailer = process.env.BREVO_API_KEY && process.env.MAIL_USER
   ? {
       sendMail: async ({ to, subject, text }) => {
-        const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-          method: "POST",
-          headers: {
-            "api-key": process.env.BREVO_API_KEY,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            sender: {
-              name: "EcoSmart",
-              email: process.env.MAIL_USER
+        const started = Date.now();
+
+        try {
+          const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+            method: "POST",
+            headers: {
+              "api-key": process.env.BREVO_API_KEY,
+              "Content-Type": "application/json"
             },
-            to: [{ email: to }],
-            subject,
-            textContent: text
-          }),
-          signal: AbortSignal.timeout(15000)
-        });
+            body: JSON.stringify({
+              sender: {
+                name: "EcoSmart",
+                email: process.env.MAIL_USER
+              },
+              to: [{ email: to }],
+              subject,
+              textContent: text
+            }),
+            signal: AbortSignal.timeout(30000)
+          });
 
-        if (!r.ok) {
-          throw new Error("Brevo " + r.status + ": " + await r.text());
+          const body = await r.text();
+
+          console.log("Brevo response:", r.status, body);
+
+          if (!r.ok) {
+            throw new Error("Brevo " + r.status + ": " + body);
+          }
+
+          return body ? JSON.parse(body) : {};
+
+        } catch (e) {
+          console.error(
+            "Brevo request failed after",
+            Date.now() - started,
+            "ms:",
+            e.name,
+            e.message
+          );
+          throw e;
         }
-
-        return r.json();
       }
     }
   : null;
@@ -206,11 +224,10 @@ const officer = (req, res, next) => (req.user.role === "m" ? next() : res.status
 const citizen = (req, res, next) => (req.user.role === "c" ? next() : res.status(403).json({ error: "Citizen accounts only." }));
 // Every email carries the EcoSmart logo beside the name, followed by the message.
 function sendBranded(mail) {
-  const safe = mail.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
   return mailer.sendMail({
-    ...mail,
-    html: `<p><img src="cid:logo" width="48" height="48" alt="" style="vertical-align:middle;border-radius:10px"> <b style="font-size:20px;color:#245b57">EcoSmart</b></p><p>${safe}</p>`,
-    attachments: [{ filename: "logo.png", path: fileURLToPath(new URL("./public/logo.png", import.meta.url)), cid: "logo" }],
+    to: mail.to,
+    subject: mail.subject,
+    text: mail.text
   });
 }
 
@@ -223,7 +240,7 @@ let codeTimes = [];
 app.post("/api/officer-code", rateLimit({ max: 5 }), async (req, res) => {
   const e = String(req.body?.email || "").trim().toLowerCase(), name = String(req.body?.name || "").trim().slice(0, 100), town = req.body?.town;
   if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || !TOWNS.includes(town)) return res.status(400).json({ error: "Enter your name, email and town first." });
-  if (!mailer) return res.status(500).json({ error: "Email is not set up. Add MAIL_USER and MAIL_PASS to .env." });
+  if (!mailer) return res.status(500).json({ error: "Email is not configured. Check BREVO_API_KEY and MAIL_USER." });
   const allowed = String(process.env.OFFICER_EMAILS || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
   if (allowed.length && !allowed.includes(e)) return res.status(403).json({ error: "This email is not approved for a municipality account." });
   if (db.prepare("SELECT 1 FROM users WHERE email=?").get(e)) return res.status(409).json({ error: "An account with this email already exists." });
@@ -274,7 +291,7 @@ const resetCodes = new Map();
 app.post("/api/forgot", rateLimit({ max: 4 }), async (req, res) => {
   const e = String(req.body?.email || "").trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return res.status(400).json({ error: "Enter your email." });
-  if (!mailer) return res.status(500).json({ error: "Email is not set up. Add MAIL_USER and MAIL_PASS to .env." });
+  if (!mailer) return res.status(500).json({ error: "Email is not configured. Check BREVO_API_KEY and MAIL_USER." });
   if (Date.now() - (resetCodes.get(e)?.sent || 0) < 60000) return res.status(429).json({ error: "Please wait a minute before asking for another code." });
   const user = db.prepare("SELECT id,name FROM users WHERE email=?").get(e);
   const code = String(crypto.randomInt(100000, 1000000));
